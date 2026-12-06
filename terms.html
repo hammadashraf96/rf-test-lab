@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Understanding terms · RF and Test Engineering Lab</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .tlayout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 900px) { .tlayout { grid-template-columns: 1fr; } }
+  .tlist { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow: auto; }
+  .tlist h4 { margin: 12px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--quiet); }
+  .tlist button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 4px 8px; border-radius: 6px; font: inherit; font-size: .92rem; cursor: pointer; color: var(--ink); }
+  .tlist button:hover { background: #efede6; }
+  .tlist button.on { background: var(--accent); color: #fff; }
+  .tdef { font-size: 1.05rem; }
+  .tform img { height: 52px; margin: 4px 12px 4px 0; vertical-align: middle; }
+  .tctl { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 10px 0; font-size: .9rem; }
+  .tctl label { display: flex; gap: 6px; align-items: center; }
+  .water { color: #2f6fb3; font-weight: 600; }
+  .tnav { display: flex; justify-content: space-between; margin-top: 12px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">RF and Test Engineering Lab</a>
+  <a href="terms.html" class="on">Understanding terms</a>
+  <a href="scope.html">Oscilloscope</a>
+  <a href="tdr.html">TDR</a>
+  <a href="vna.html">VNA</a>
+  <a href="rlc.html">RLC</a>
+</header>
+<main>
+  <h1>Understanding terms: every idea as water in a pipe</h1>
+  <p class="lead">Pick a term on the left. Each one has a live water simulation: pressure is voltage, flow is current, and pipes, valves, wheels and membranes stand in for the parts. Change the controls and watch what happens.</p>
+  <div class="tlayout">
+    <nav class="panel tlist" id="tlist"></nav>
+    <section class="panel">
+      <h2 id="tname" style="margin-top:0"></h2>
+      <p class="tdef" id="tdef"></p>
+      <canvas id="cvLoop" class="light"></canvas>
+      <canvas id="cvLine" class="light"></canvas>
+      <canvas id="cvStrobe" class="light"></canvas>
+      <canvas id="cvRatio" class="light"></canvas>
+      <div class="tctl" id="tctl"></div>
+      <div class="readout" id="tout"></div>
+      <div class="tip" id="ttry"></div>
+      <div id="tbody"></div>
+      <div class="tform" id="tform"></div>
+      <div class="tnav"><button id="prev">← Previous</button><button id="next" class="primary">Next term →</button></div>
+    </section>
+  </div>
+</main>
+<footer>Simulated in your browser. Water pictures are an analogy: they show how things behave, not what they are made of.</footer>
+<script src="js/water.js"></script>
+<script src="js/terms.js"></script>
+</body>
+</html>

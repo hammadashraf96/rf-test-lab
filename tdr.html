@@ -9,6 +9,7 @@
 <body>
 <header class="top">
   <a class="brand" href="index.html">RF and Test Engineering Lab</a>
+  <a href="terms.html">Understanding terms</a>
   <a href="scope.html">Oscilloscope</a>
   <a href="tdr.html" class="on">TDR</a>
   <a href="vna.html">VNA</a>
@@ -73,10 +74,10 @@
           <li><b>Find the incident level.</b> Right after the step leaves, the trace sits at the line's impedance: 50 Ω, ρ = 0, or 0.5 V for a 1 V step.</li>
           <li><b>Find the change.</b> Put cursor A at the start of the line and cursor B in the middle of the step where the trace changes.</li>
           <li><b>Distance.</b> The step travels out and back, so halve the round trip:
-            <div class="mono" style="margin:4px 0">d = v × Δt ÷ 2,  with v = c ÷ √εr  (c ≈ 30 cm/ns)</div>
+            <div style="margin:4px 0"><img src="img/f/tdrdv.svg" alt="d = v t / 2, v = c / sqrt(er)" style="height:46px;vertical-align:middle"> <span style="color:var(--quiet)">(c ≈ 30 cm/ns)</span></div>
             Coax with εr = 2.25: v = 20 cm/ns. FR-4 circuit board with εr ≈ 4: v = 15 cm/ns.</li>
           <li><b>Reflection coefficient.</b> Read the voltage after the change: <span class="mono">ρ = V ÷ V<sub>incident</sub> − 1</span>.</li>
-          <li><b>Impedance.</b> <span class="mono">Z = 50 × (1 + ρ) ÷ (1 − ρ)</span>.</li>
+          <li><b>Impedance.</b> <img src="img/f/tdrz.svg" alt="Z = Z0 (1 + rho) / (1 - rho)" style="height:46px;vertical-align:middle">, with Z<sub>0</sub> = 50 Ω.</li>
         </ol>
         <table class="ref">
           <tr><th>What is at the end</th><th>Trace (1 V step)</th><th>ρ</th><th>Z</th></tr>
