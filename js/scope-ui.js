@@ -336,7 +336,7 @@
       <h3>Try this: aliasing</h3>
       <ol><li>Set the generator to a sine at <b>1 MHz</b>, and the time base to <b>1 µs/div</b>. You see a clean sine.</li>
       <li>Now slow the time base to <b>1 ms/div</b>. The scope has only 2,500 samples of memory, so it must sample slower to fill a longer screen.</li>
-      <li>Look at the sample rate in the readout. When it drops below twice the signal frequency, the scope draws a false, slower wave: <b>aliasing</b>. It is the same effect you know from vibration measurements and from wagon wheels in films.</li></ol>`,
+      <li>Look at the sample rate in the readout. When it drops below twice the signal frequency, the scope draws a false, slower wave: <b>aliasing</b>. It is the same effect as a spinning wheel in a film that seems to turn slowly or even backwards.</li></ol>`,
       qs: [
         { p: 'With a 1 MHz sine at 1 ms/div, what sample rate does the readout show?', type: 'num', unit: 'Sa/s', tol: 0.02, truth: () => (MEM - 1) / (GX * 1e-3), how: () => `The scope always fills its 2,500-point memory across the 10 divisions of the screen.<br>Time on screen = 10 div × 1 ms/div = 10 ms.<br>Sample rate = (2,500 − 1) intervals ÷ 10 ms = <b>${fmt((MEM - 1) / 10e-3, 'Sa/s', 3)}</b>.` },
         { p: 'Is that sample rate above twice the signal frequency (2 MHz)?', type: 'choice', options: ['yes', 'no'], truth: () => 'no', how: () => `To draw a sine correctly the scope needs more than 2 samples per cycle (the Nyquist rule): more than 2 × 1 MHz = 2 MSa/s.<br>It only has about 250 kSa/s, 8 times too few, so it draws a false slow wave (aliasing). <b>No.</b> Fix: a faster time/div, so the samples are packed closer together.` },
