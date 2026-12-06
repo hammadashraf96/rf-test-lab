@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RLC Explorer · RF and Test Engineering Lab</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">RF and Test Engineering Lab</a>
+  <a href="scope.html">Oscilloscope</a>
+  <a href="tdr.html">TDR</a>
+  <a href="vna.html">VNA</a>
+  <a href="rlc.html" class="on">RLC</a>
+</header>
+<main>
+  <h1>RLC explorer: the electrical mass-spring-damper</h1>
+  <p class="lead">A series RLC circuit follows the same equation as a mass-spring-damper: the inductor is the mass, the capacitor is the spring, and the resistor is the damper. Move the sliders and watch resonance, Q and ringing change, exactly as they would for a vibrating system.</p>
+  <div class="grid2">
+    <section>
+      <h3>Frequency response: current for a 1 V sine at each frequency</h3>
+      <canvas id="freq" class="light"></canvas>
+      <h3>Step response: capacitor voltage after a 1 V step</h3>
+      <canvas id="step" class="light"></canvas>
+    </section>
+    <aside>
+      <div class="panel">
+        <h3 style="margin-top:0">Parts</h3>
+        <div class="ctl" style="border:0;padding:0">
+          <label>R (damper) <input type="range" id="r" min="-1" max="3" step="0.01"></label>
+          <label><span></span><span class="mono" id="rv"></span></label>
+          <label>L (mass) <input type="range" id="l" min="-9" max="-5" step="0.01"></label>
+          <label><span></span><span class="mono" id="lv"></span></label>
+          <label>C (spring) <input type="range" id="c" min="-12" max="-6" step="0.01"></label>
+          <label><span></span><span class="mono" id="cv"></span></label>
+        </div>
+        <div class="readout" id="out"></div>
+        <div class="bar"><button id="probe">Preset: probe with a long ground lead</button></div>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <h3 style="margin-top:0">Exercises</h3>
+        <div id="questions"></div>
+        <div class="bar"><button id="newvals" class="primary">New values</button></div>
+      </div>
+    </aside>
+  </div>
+  <div class="panel howto" style="margin-top:16px">
+    <h2 style="margin-top:0">The formulas, side by side</h2>
+    <table class="ref">
+      <tr><th></th><th>Mass-spring-damper</th><th>Series RLC</th></tr>
+      <tr><td>Natural frequency</td><td class="mono">f = (1/2π) √(k/m)</td><td class="mono">f₀ = 1 / (2π √(LC))</td></tr>
+      <tr><td>Damping ratio</td><td class="mono">ζ = c / (2√(km))</td><td class="mono">ζ = (R/2) √(C/L)</td></tr>
+      <tr><td>Quality factor</td><td class="mono">Q = 1 / (2ζ)</td><td class="mono">Q = (1/R) √(L/C)</td></tr>
+      <tr><td>Critical damping</td><td class="mono">c = 2√(km)</td><td class="mono">R = 2√(L/C)</td></tr>
+    </table>
+    <p>Underdamped (ζ &lt; 1): it overshoots and rings. Critically damped (ζ = 1): the fastest rise with no overshoot. Overdamped (ζ &gt; 1): slow, no overshoot.</p>
+    <p>This is why a long oscilloscope ground lead causes ringing: the lead is an inductor, the probe tip has capacitance, and together with very little resistance they form an underdamped RLC circuit that rings after every fast edge.</p>
+  </div>
+</main>
+<footer>Calculated in your browser.</footer>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  const { fmt, pick } = Lab;
+  const $ = id => document.getElementById(id);
+  const st = { R: 10, L: 100e-9, C: 100e-12 };
+  function size(cv, w, h) { const r = window.devicePixelRatio || 1; cv.width = w * r; cv.height = h * r; const x = cv.getContext('2d'); x.setTransform(r, 0, 0, r, 0, 0); return x; }
+  const fx = size($('freq'), 900, 320), sx = size($('step'), 900, 320);
+  const ML = 60, MR = 16, MT = 16, MB = 36, W = 900, H = 320;
+
+  function sync() {
+    $('r').value = Math.log10(st.R); $('l').value = Math.log10(st.L); $('c').value = Math.log10(st.C);
+    $('rv').textContent = fmt(st.R, 'Ω'); $('lv').textContent = fmt(st.L, 'H'); $('cv').textContent = fmt(st.C, 'F');
+    draw();
+  }
+  ['r', 'l', 'c'].forEach(k => $(k).oninput = e => { st[k.toUpperCase()] = Math.pow(10, +e.target.value); sync(); });
+  $('probe').onclick = () => { st.R = 2; st.L = 15e-9; st.C = 10e-12; sync(); };
+
+  function axes(x, xa, xb, ya, yb, xlab, ylab, logx) {
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+    x.strokeStyle = '#e6e3da'; x.fillStyle = '#5f5e5a'; x.font = '12px system-ui, sans-serif';
+    for (let i = 0; i <= 8; i++) {
+      const v = ya + (yb - ya) * i / 8, y = MT + (1 - i / 8) * (H - MT - MB);
+      x.beginPath(); x.moveTo(ML, y); x.lineTo(W - MR, y); x.stroke();
+      x.textAlign = 'right'; x.fillText(ylab(v), ML - 6, y + 4);
+    }
+    for (let i = 0; i <= 10; i++) {
+      const v = logx ? Math.pow(10, Math.log10(xa) + (Math.log10(xb) - Math.log10(xa)) * i / 10) : xa + (xb - xa) * i / 10;
+      const px = ML + i / 10 * (W - ML - MR);
+      x.beginPath(); x.moveTo(px, MT); x.lineTo(px, H - MB); x.stroke();
+      x.textAlign = 'center'; x.fillText(xlab(v), px, H - MB + 16);
+    }
+  }
+
+  function draw() {
+    const { R, L, C } = st;
+    const w0 = 1 / Math.sqrt(L * C), f0 = w0 / (2 * Math.PI), z = R / 2 * Math.sqrt(C / L), Q = Math.sqrt(L / C) / R;
+    $('out').textContent = `f₀ = ${fmt(f0, 'Hz')}\nζ (damping ratio) = ${z.toPrecision(3)}   Q = ${Q.toPrecision(3)}\nCritical damping at R = ${fmt(2 * Math.sqrt(L / C), 'Ω')}\nMechanical twin: m = L, c = R, k = 1/C\n${z < 1 ? 'Underdamped: it rings' : z === 1 ? 'Critically damped' : 'Overdamped: no ringing'}`;
+    // frequency response
+    const fa = f0 / 100, fb = f0 * 100;
+    const pts = [];
+    let mx = -Infinity;
+    for (let i = 0; i <= 600; i++) {
+      const f = Math.pow(10, Math.log10(fa) + (Math.log10(fb) - Math.log10(fa)) * i / 600), w = 2 * Math.PI * f;
+      const zm = Math.hypot(R, w * L - 1 / (w * C));
+      const db = 20 * Math.log10(1 / zm);
+      pts.push(db); if (db > mx) mx = db;
+    }
+    const yb = Math.ceil(mx / 10) * 10 + 10, ya = yb - 80;
+    axes(fx, fa, fb, ya, yb, v => fmt(v, 'Hz', 2), v => v.toFixed(0) + ' dB', true);
+    fx.strokeStyle = '#2b6fd6'; fx.lineWidth = 2; fx.beginPath();
+    pts.forEach((p, i) => { const x = ML + i / 600 * (W - ML - MR), y = MT + (1 - (Math.max(ya, p) - ya) / (yb - ya)) * (H - MT - MB); i ? fx.lineTo(x, y) : fx.moveTo(x, y); });
+    fx.stroke();
+    fx.fillStyle = '#1f1f1d'; fx.textAlign = 'left'; fx.fillText('Current in dB (relative to 1 A per volt). The peak is at f₀; its sharpness is Q.', ML + 8, MT + 14);
+    // step response of the capacitor voltage
+    const tEnd = Math.min(60, 12 / Math.max(z, 0.05)) / w0;
+    const ys = [];
+    for (let i = 0; i <= 800; i++) {
+      const t = tEnd * i / 800;
+      let v;
+      if (Math.abs(z - 1) < 1e-3) v = 1 - (1 + w0 * t) * Math.exp(-w0 * t);
+      else if (z < 1) { const wd = w0 * Math.sqrt(1 - z * z); v = 1 - Math.exp(-z * w0 * t) * (Math.cos(wd * t) + z / Math.sqrt(1 - z * z) * Math.sin(wd * t)); }
+      else { const s = Math.sqrt(z * z - 1), p1 = -w0 * (z - s), p2 = -w0 * (z + s); v = 1 - (p2 * Math.exp(p1 * t) - p1 * Math.exp(p2 * t)) / (p2 - p1); }
+      ys.push(v);
+    }
+    axes(sx, 0, tEnd, 0, 2, v => fmt(v, 's', 2), v => v.toFixed(2) + ' V', false);
+    sx.strokeStyle = '#c2185b'; sx.lineWidth = 2; sx.beginPath();
+    ys.forEach((v, i) => { const x = ML + i / 800 * (W - ML - MR), y = MT + (1 - Math.max(0, Math.min(2, v)) / 2) * (H - MT - MB); i ? sx.lineTo(x, y) : sx.moveTo(x, y); });
+    sx.stroke();
+  }
+
+  // exercises
+  let ex;
+  function newEx() {
+    ex = { L: pick([10e-9, 22e-9, 47e-9, 100e-9]), C: pick([1e-12, 4.7e-12, 10e-12, 47e-12]) };
+  }
+  newEx();
+  const QS = [
+    { p: () => `L = ${fmt(ex.L, 'H')} and C = ${fmt(ex.C, 'F')}. What is the resonant frequency?`, unit: 'Hz', tol: 0.03, truth: () => 1 / (2 * Math.PI * Math.sqrt(ex.L * ex.C)) },
+    { p: () => `For the same L and C, what resistance gives critical damping (no overshoot, fastest rise)?`, unit: 'Ω', tol: 0.04, truth: () => 2 * Math.sqrt(ex.L / ex.C) },
+    { p: () => `A scope probe's long ground lead is about 15 nH, and the probe tip is about 10 pF. At what frequency will it ring?`, unit: 'Hz', tol: 0.04, truth: () => 1 / (2 * Math.PI * Math.sqrt(15e-9 * 10e-12)) },
+  ];
+  function renderQs() {
+    const qd = $('questions'); qd.innerHTML = '';
+    QS.forEach((q, i) => {
+      const d = document.createElement('div'); d.className = 'q';
+      d.innerHTML = `<p>${i + 1}. ${q.p()}</p><div class="row"><input type="text" placeholder="value in ${q.unit}"><button class="check">Check</button><button class="reveal">Show answer</button></div><div class="fb"></div>`;
+      const inp = d.querySelector('input'), fb = d.querySelector('.fb');
+      d.querySelector('.check').onclick = () => { const r = Lab.checkNumber(inp.value, q.truth(), q.tol, q.unit); fb.textContent = r.msg; fb.className = 'fb ' + (r.ok ? 'good' : 'bad'); };
+      d.querySelector('.reveal').onclick = () => { fb.textContent = 'Answer: ' + fmt(q.truth(), q.unit); fb.className = 'fb shown'; };
+      qd.appendChild(d);
+    });
+  }
+  $('newvals').onclick = () => { newEx(); renderQs(); };
+  renderQs();
+  sync();
+})();
+</script>
+</body>
+</html>

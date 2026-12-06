@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RF and Test Engineering Lab</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">RF and Test Engineering Lab</a>
+  <a href="scope.html">Oscilloscope</a>
+  <a href="tdr.html">TDR</a>
+  <a href="vna.html">VNA</a>
+  <a href="rlc.html">RLC</a>
+</header>
+<main>
+  <h1>RF and Test Engineering Lab</h1>
+  <p class="lead">Hands-on simulators for learning the instruments of RF and board test engineering. Everything runs in your browser. Each lab has step-by-step guides and exercises with random values, so you can practise as often as you like and check your answers.</p>
+
+  <div class="cards">
+    <a class="card" href="scope.html">
+      <h3>Virtual oscilloscope</h3>
+      <p>Trigger a sine wave, check a clock, catch a rare pulse, measure a buffer's delay, and decode an I2C bus by hand. Includes probe settings, bandwidth, aliasing and probe ground-lead ringing.</p>
+      <span class="pill">5 exercises</span><span class="pill">sandbox</span>
+    </a>
+    <a class="card" href="tdr.html">
+      <h3>TDR simulator</h3>
+      <p>Find opens and shorts, check a thru, calculate the impedance and length of a bad trace section, tell a via from a bond wire, and see how rise time limits resolution.</p>
+      <span class="pill">5 exercises</span><span class="pill">line builder</span>
+    </a>
+    <a class="card" href="vna.html">
+      <h3>VNA and calibration</h3>
+      <p>Calibrate a simulated VNA with short, open, load and thru, verify it, then measure an antenna, a resistor, a cable and a filter. Includes a Smith chart, calibration methods, probe types and GSG probes.</p>
+      <span class="pill">8 exercises</span><span class="pill">Smith chart</span>
+    </a>
+    <a class="card" href="rlc.html">
+      <h3>RLC explorer</h3>
+      <p>The electrical mass-spring-damper. Watch resonance, Q and ringing change as you move R, L and C, and see why long probe grounds ring.</p>
+      <span class="pill">3 exercises</span>
+    </a>
+  </div>
+
+  <h2>Suggested order</h2>
+  <ol>
+    <li><b>RLC explorer</b>: the physics behind everything else.</li>
+    <li><b>Oscilloscope</b>, exercises 1 to 5.</li>
+    <li><b>TDR</b>, exercises 1 to 5.</li>
+    <li><b>VNA</b>: calibrate first, then the exercises.</li>
+  </ol>
+  <div class="tip">Follow Rule #9 from Eric Bogatin's S-parameter course: before every measurement, say out loud what you expect to see. If the result is different, either your setup or your intuition is wrong, and finding out which is how you learn.</div>
+</main>
+<footer>Open source practice tool for students and new engineers.</footer>
+</body>
+</html>
