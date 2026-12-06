@@ -354,7 +354,7 @@
       for (let i = 0; i < N - 1; i++) {
         const z = this.Z[i], hw = clamp(16 * Math.sqrt(50 / z), 5, 30);
         const v = clamp((V[i] + V[i + 1]) / 2, -2, 2);
-        x.fillStyle = v >= 0 ? `rgb(${Math.round(220 - 120 * v / 2)},${Math.round(236 - 110 * v / 2)},${Math.round(251 - 70 * v / 2)})` : `rgb(${Math.round(250)},${Math.round(236 + 8 * v / 2)},${Math.round(220 + 60 * v / 2)})`;
+        x.fillStyle = v >= 0 ? `rgb(${Math.round(220 - 120 * v / 2)},${Math.round(236 - 110 * v / 2)},${Math.round(251 - 70 * v / 2)})` : `rgb(${Math.round(220 - 35 * v / 2)},${Math.round(236 + 6 * v / 2)},${Math.round(251 + 70 * v / 2)})`;
         x.fillRect(X0 + i * dx, yc - hw, dx + 0.6, 2 * hw);
         x.fillStyle = WALL; x.fillRect(X0 + i * dx, yc - hw - 3, dx + 0.6, 3); x.fillRect(X0 + i * dx, yc + hw, dx + 0.6, 3);
       }
@@ -391,7 +391,7 @@
       x.beginPath(); x.moveTo(tx0, tm); x.lineTo(tx1, tm); x.stroke();
       x.setLineDash([4, 4]); x.beginPath(); x.moveTo(tx0, tm - sc); x.lineTo(tx1, tm - sc); x.stroke(); x.setLineDash([]);
       const n = this.tr.length, span = 4 * N;
-      const tl = (arr, col, f) => { x.strokeStyle = col; x.lineWidth = 2; x.beginPath(); arr.forEach((v, i) => { const px = tx0 + (span - n + i) / span * (tx1 - tx0), py = tm - clamp(f(v, i), -0.9, 2.1) * sc; i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.stroke(); };
+      const tl = (arr, col, f) => { x.strokeStyle = col; x.lineWidth = 2; x.beginPath(); arr.forEach((v, i) => { const px = tx0 + i / span * (tx1 - tx0), py = tm - clamp(f(v, i), -0.9, 2.1) * sc; i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.stroke(); };
       if (p.showPorts) {
         tl(this.tr, PINK, (v, i) => v - this.vs(this.n - n + i + 1) / 2 + 0.0);
         tl(this.p2, GREEN, v => v);
