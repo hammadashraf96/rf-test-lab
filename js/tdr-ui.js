@@ -151,40 +151,40 @@
     openshort: {
       intro: 'A coax cable with an unknown fault at its far end. The cable is solid polyethylene, εr = 2.25, so the signal travels at 20 cm/ns.',
       qs: [
-        { p: 'Is the far end open or shorted?', type: 'choice', options: ['open', 'short'], truth: () => ex.answers.end },
-        { p: 'How long is the cable, in metres?', type: 'num', unit: 'm', tol: 0.05, truth: () => ex.answers.len },
-        { p: 'What reflection coefficient ρ does the end show?', type: 'choice', options: ['+1', '0', '-1'], truth: () => ex.answers.end === 'open' ? '+1' : '-1' },
+        { p: 'Is the far end open or shorted?', type: 'choice', options: ['open', 'short'], truth: () => ex.answers.end, how: () => ex.answers.end === 'open' ? `Before the end, the trace sits at 0.5 V (50 Ω). At the end it jumps <b>up</b> to 1.0 V.<br>ρ = V ÷ V<sub>incident</sub> − 1 = 1.0 ÷ 0.5 − 1 = +1, and Z = 50 × (1 + 1) ÷ (1 − 1) = ∞. Infinite impedance means nothing is connected: an <b>open</b>.` : `Before the end, the trace sits at 0.5 V (50 Ω). At the end it drops <b>down</b> to 0 V.<br>ρ = V ÷ V<sub>incident</sub> − 1 = 0 ÷ 0.5 − 1 = −1, and Z = 50 × (1 − 1) ÷ (1 + 1) = 0 Ω. Zero impedance means the end is tied to ground: a <b>short</b>.` },
+        { p: 'How long is the cable, in metres?', type: 'num', unit: 'm', tol: 0.05, truth: () => ex.answers.len, how: () => { const L = ex.answers.len, v = 0.2, dt = 2 * L / v; return `Speed in the cable: v = c ÷ √εr = 30 cm/ns ÷ √2.25 = 30 ÷ 1.5 = 20 cm/ns (0.2 m/ns).<br>Put cursor A at the start (time 0) and cursor B in the middle of the jump at the end. Δt = ${(dt).toFixed(2)} ns. That is the round trip, out and back.<br>d = v × Δt ÷ 2 = 0.2 m/ns × ${dt.toFixed(2)} ns ÷ 2 = <b>${L.toFixed(2)} m</b>.`; } },
+        { p: 'What reflection coefficient ρ does the end show?', type: 'choice', options: ['+1', '0', '-1'], truth: () => ex.answers.end === 'open' ? '+1' : '-1', how: () => ex.answers.end === 'open' ? `ρ = V ÷ V<sub>incident</sub> − 1 = 1.0 ÷ 0.5 − 1 = <b>+1</b>: all of the step comes back, the same way up.` : `ρ = V ÷ V<sub>incident</sub> − 1 = 0 ÷ 0.5 − 1 = <b>−1</b>: all of the step comes back, flipped.` },
       ],
     },
     thru: {
       intro: 'A 1 m, 50 Ω coax cable (εr = 2.25) ends in an unknown load. If it ends in the 50 Ω input of another port, it is a good "thru".',
       qs: [
-        { p: 'What is the load resistance, in ohms? (Read ρ after the end of the cable, then Z = 50 × (1 + ρ) ÷ (1 − ρ).)', type: 'num', unit: 'Ω', tol: 0.05, truth: () => ex.answers.r },
-        { p: 'Is the cable matched (a good thru to 50 Ω)?', type: 'choice', options: ['yes', 'no'], truth: () => ex.answers.matched },
+        { p: 'What is the load resistance, in ohms? (Read ρ after the end of the cable, then Z = 50 × (1 + ρ) ÷ (1 − ρ).)', type: 'num', unit: 'Ω', tol: 0.05, truth: () => ex.answers.r, how: () => { const r = ex.answers.r, rho = (r - 50) / (r + 50), v = 0.5 * (1 + rho); return `After the end of the cable (about 10 ns round trip for 1 m at 20 cm/ns), the trace settles at V = ${v.toFixed(3)} V.<br>ρ = V ÷ 0.5 − 1 = ${v.toFixed(3)} ÷ 0.5 − 1 = ${rho.toFixed(3)}<br>Z = 50 × (1 + ρ) ÷ (1 − ρ) = 50 × ${(1 + rho).toFixed(3)} ÷ ${(1 - rho).toFixed(3)} = <b>${r} Ω</b>.<br>(You can also read Z directly with the vertical axis set to Ω.)`; } },
+        { p: 'Is the cable matched (a good thru to 50 Ω)?', type: 'choice', options: ['yes', 'no'], truth: () => ex.answers.matched, how: () => ex.answers.r === 50 ? `The trace stays flat at 0.5 V (ρ = 0, 50 Ω) past the end: nothing reflects, so the load is 50 Ω. <b>Yes</b>, it is a good thru.` : `The trace changes level at the end (ρ = ${((ex.answers.r - 50) / (ex.answers.r + 50)).toFixed(3)}), so part of the step reflects. The load is ${ex.answers.r} Ω, not 50 Ω. <b>No</b>.` },
       ],
     },
     step: {
       intro: 'A circuit board trace (FR-4, use εr = 4, so v = 15 cm/ns) has one section with the wrong width. The rest is 50 Ω, ending in a 50 Ω load.',
       qs: [
-        { p: 'What is the impedance of the bad section, in ohms?', type: 'num', unit: 'Ω', tol: 0.05, truth: () => ex.answers.zx },
-        { p: 'Is it too narrow or too wide? (Narrow traces have higher impedance.)', type: 'choice', options: ['too narrow', 'too wide'], truth: () => ex.answers.zx > 50 ? 'too narrow' : 'too wide' },
-        { p: 'How far from the start does it begin, in cm?', type: 'num', unit: 'cm', tol: 0.08, truth: () => ex.answers.pos * 100 },
-        { p: 'How long is the bad section, in cm?', type: 'num', unit: 'cm', tol: 0.15, truth: () => ex.answers.lx * 100 },
+        { p: 'What is the impedance of the bad section, in ohms?', type: 'num', unit: 'Ω', tol: 0.05, truth: () => ex.answers.zx, how: () => { const z = ex.answers.zx, rho = (z - 50) / (z + 50), v = 0.5 * (1 + rho); return `Read the flat level in the middle of the bad section (not at its edges): V = ${v.toFixed(3)} V.<br>ρ = V ÷ 0.5 − 1 = ${rho.toFixed(3)}<br>Z = 50 × (1 + ρ) ÷ (1 − ρ) = 50 × ${(1 + rho).toFixed(3)} ÷ ${(1 - rho).toFixed(3)} = <b>${z} Ω</b>.`; } },
+        { p: 'Is it too narrow or too wide? (Narrow traces have higher impedance.)', type: 'choice', options: ['too narrow', 'too wide'], truth: () => ex.answers.zx > 50 ? 'too narrow' : 'too wide', how: () => ex.answers.zx > 50 ? `The section is ${ex.answers.zx} Ω, higher than 50 Ω. A narrower trace has less capacitance to the ground plane, so its impedance (Z = √(L ÷ C)) goes up: <b>too narrow</b>.` : `The section is ${ex.answers.zx} Ω, lower than 50 Ω. A wider trace has more capacitance to the ground plane, so its impedance (Z = √(L ÷ C)) goes down: <b>too wide</b>.` },
+        { p: 'How far from the start does it begin, in cm?', type: 'num', unit: 'cm', tol: 0.08, truth: () => ex.answers.pos * 100, how: () => { const d = ex.answers.pos, dt = 2 * d / 0.15; return `On FR-4: v = 30 cm/ns ÷ √4 = 15 cm/ns.<br>The change starts at Δt = ${dt.toFixed(3)} ns (round trip).<br>d = v × Δt ÷ 2 = 15 × ${dt.toFixed(3)} ÷ 2 = <b>${(d * 100).toFixed(1)} cm</b>.`; } },
+        { p: 'How long is the bad section, in cm?', type: 'num', unit: 'cm', tol: 0.15, truth: () => ex.answers.lx * 100, how: () => { const L = ex.answers.lx, dt = 2 * L / 0.15; return `Measure how long the trace stays at the wrong level: from the middle of its first edge to the middle of its last edge. Δt = ${(dt * 1000).toFixed(0)} ps (round trip).<br>Length = v × Δt ÷ 2 = 15 cm/ns × ${dt.toFixed(3)} ns ÷ 2 = <b>${(L * 100).toFixed(1)} cm</b>.`; } },
       ],
     },
     lumped: {
       intro: 'A 50 Ω board trace (εr = 4) has one small feature: either a via (a capacitive pad) or a bond wire (an inductive wire).',
       qs: [
-        { p: 'Is the feature capacitive or inductive?', type: 'choice', options: ['capacitive', 'inductive'], truth: () => ex.answers.kind },
-        { p: 'How far along the trace is it, in cm?', type: 'num', unit: 'cm', tol: 0.08, truth: () => ex.answers.pos * 100 },
+        { p: 'Is the feature capacitive or inductive?', type: 'choice', options: ['capacitive', 'inductive'], truth: () => ex.answers.kind, how: () => ex.answers.kind === 'capacitive' ? `The trace shows a short <b>dip</b> below 50 Ω. A capacitor looks like a short to a fast edge for a moment (Z = 1 ÷ 2πfC is small at high frequency), so the impedance dips: <b>capacitive</b>, like a via pad.` : `The trace shows a short <b>bump</b> above 50 Ω. An inductor looks like an open to a fast edge for a moment (Z = 2πfL is large at high frequency), so the impedance bumps up: <b>inductive</b>, like a bond wire.` },
+        { p: 'How far along the trace is it, in cm?', type: 'num', unit: 'cm', tol: 0.08, truth: () => ex.answers.pos * 100, how: () => { const d = ex.answers.pos, dt = 2 * d / 0.15; return `Put a cursor on the start of the dip or bump: Δt ≈ ${dt.toFixed(3)} ns (round trip).<br>d = v × Δt ÷ 2 = 15 cm/ns × ${dt.toFixed(3)} ÷ 2 = <b>${(d * 100).toFixed(1)} cm</b>.`; } },
       ],
     },
     resolution: {
       intro: 'A trace with two small vias close together. Change the TDR rise time and watch what you can and cannot see.',
       qs: [
-        { p: 'At 200 ps rise time, how many dips do you see?', type: 'choice', options: ['1', '2'], truth: () => '1' },
-        { p: 'At 25 ps rise time, how many dips do you see?', type: 'choice', options: ['1', '2'], truth: () => '2' },
-        { p: 'What is the rule?', type: 'choice', options: ['faster edges resolve smaller features', 'slower edges resolve smaller features', 'rise time does not matter'], truth: () => 'faster edges resolve smaller features' },
+        { p: 'At 200 ps rise time, how many dips do you see?', type: 'choice', options: ['1', '2'], truth: () => '1', how: () => `A TDR can only separate two features further apart than its resolution: about v × rise time ÷ 2.<br>At 200 ps on FR-4: 15 cm/ns × 0.2 ns ÷ 2 = 1.5 cm. The two vias are 1.0 cm apart, which is closer than 1.5 cm, so they blur into <b>1</b> dip.` },
+        { p: 'At 25 ps rise time, how many dips do you see?', type: 'choice', options: ['1', '2'], truth: () => '2', how: () => `Resolution = 15 cm/ns × 0.025 ns ÷ 2 ≈ 0.19 cm. The vias are 1.0 cm apart, far more than 0.19 cm, so you see <b>2</b> separate dips. (At 100 ps: 0.75 cm, just enough to separate them.)` },
+        { p: 'What is the rule?', type: 'choice', options: ['faster edges resolve smaller features', 'slower edges resolve smaller features', 'rise time does not matter'], truth: () => 'faster edges resolve smaller features', how: () => `Resolution ≈ v × rise time ÷ 2, so a shorter (faster) rise time means a smaller distance you can resolve: <b>faster edges resolve smaller features</b>.` },
       ],
     },
     sandbox: { intro: 'Build any line you like. Add segments, vias and bond wires, change the load, and predict the trace before you look (the PSMA course\'s Rule #9).', qs: [] },
@@ -206,7 +206,7 @@
         else { ok = inp.value === truth; msg = ok ? 'Correct.' : 'Not quite. Look again.'; }
         fb.textContent = msg; fb.className = 'fb ' + (ok ? 'good' : 'bad');
       };
-      d.querySelector('.reveal').onclick = () => { const t = qq.truth(); fb.textContent = 'Answer: ' + (typeof t === 'number' ? Number(t.toPrecision(3)) + ' ' + qq.unit : t); fb.className = 'fb shown'; };
+      d.querySelector('.reveal').onclick = () => { const t = qq.truth(); Lab.showAnswer(fb, typeof t === 'number' ? Number(t.toPrecision(3)) + ' ' + qq.unit : t, qq.how ? qq.how() : ''); };
       qd.appendChild(d);
     });
   }

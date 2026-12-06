@@ -270,10 +270,14 @@
     ex = { L: pick([10e-9, 22e-9, 47e-9, 100e-9]), C: pick([1e-12, 4.7e-12, 10e-12, 47e-12]) };
   }
   newEx();
+  function f0Work(L, C) {
+    const lc = L * C, sq = Math.sqrt(lc), den = 2 * Math.PI * sq;
+    return `Resonance is where the inductor's and capacitor's oppositions are equal and cancel: 2πfL = 1 ÷ (2πfC), which gives f₀ = 1 ÷ (2π√(LC)).<br>L × C = ${fmt(L, 'H', 3)} × ${fmt(C, 'F', 3)} = ${lc.toExponential(3)} s²<br>√(L × C) = ${fmt(sq, 's', 4)}<br>2π × ${fmt(sq, 's', 4)} = ${fmt(den, 's', 4)}<br>f₀ = 1 ÷ ${fmt(den, 's', 4)} = <b>${fmt(1 / den, 'Hz', 3)}</b>.`;
+  }
   const QS = [
-    { p: () => `L = ${fmt(ex.L, 'H')} and C = ${fmt(ex.C, 'F')}. What is the resonant frequency?`, unit: 'Hz', tol: 0.03, truth: () => 1 / (2 * Math.PI * Math.sqrt(ex.L * ex.C)) },
-    { p: () => `For the same L and C, what resistance gives critical damping (no overshoot, fastest rise)?`, unit: 'Ω', tol: 0.04, truth: () => 2 * Math.sqrt(ex.L / ex.C) },
-    { p: () => `A scope probe's long ground lead is about 15 nH, and the probe tip is about 10 pF. At what frequency will it ring?`, unit: 'Hz', tol: 0.04, truth: () => 1 / (2 * Math.PI * Math.sqrt(15e-9 * 10e-12)) },
+    { p: () => `L = ${fmt(ex.L, 'H')} and C = ${fmt(ex.C, 'F')}. What is the resonant frequency?`, unit: 'Hz', tol: 0.03, truth: () => 1 / (2 * Math.PI * Math.sqrt(ex.L * ex.C)), how: () => f0Work(ex.L, ex.C) },
+    { p: () => `For the same L and C, what resistance gives critical damping (no overshoot, fastest rise)?`, unit: 'Ω', tol: 0.04, truth: () => 2 * Math.sqrt(ex.L / ex.C), how: () => { const r = ex.L / ex.C; return `Critical damping means damping ratio ζ = 1. For a series RLC, ζ = (R ÷ 2) × √(C ÷ L), so R = 2 × √(L ÷ C).<br>L ÷ C = ${fmt(ex.L, 'H', 3)} ÷ ${fmt(ex.C, 'F', 3)} = ${Number(r.toPrecision(4))} Ω²<br>√(${Number(r.toPrecision(4))}) = ${fmt(Math.sqrt(r), 'Ω', 3)}<br>R = 2 × ${fmt(Math.sqrt(r), 'Ω', 3)} = <b>${fmt(2 * Math.sqrt(r), 'Ω', 3)}</b>.<br>Mechanical twin: critical damping c = 2√(km). Less R rings; more R is slow.`; } },
+    { p: () => `A scope probe's long ground lead is about 15 nH, and the probe tip is about 10 pF. At what frequency will it ring?`, unit: 'Hz', tol: 0.04, truth: () => 1 / (2 * Math.PI * Math.sqrt(15e-9 * 10e-12)), how: () => f0Work(15e-9, 10e-12) + '<br>That is why a long ground lead adds ringing at a few hundred MHz on fast edges.' },
   ];
   function renderQs() {
     const qd = $('questions'); qd.innerHTML = '';
@@ -282,7 +286,7 @@
       d.innerHTML = `<p>${i + 1}. ${q.p()}</p><div class="row"><input type="text" placeholder="value in ${q.unit}"><button class="check">Check</button><button class="reveal">Show answer</button></div><div class="fb"></div>`;
       const inp = d.querySelector('input'), fb = d.querySelector('.fb');
       d.querySelector('.check').onclick = () => { const r = Lab.checkNumber(inp.value, q.truth(), q.tol, q.unit); fb.textContent = r.msg; fb.className = 'fb ' + (r.ok ? 'good' : 'bad'); };
-      d.querySelector('.reveal').onclick = () => { fb.textContent = 'Answer: ' + fmt(q.truth(), q.unit); fb.className = 'fb shown'; };
+      d.querySelector('.reveal').onclick = () => Lab.showAnswer(fb, fmt(q.truth(), q.unit, 3), q.how ? q.how() : '');
       qd.appendChild(d);
     });
   }

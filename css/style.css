@@ -62,7 +62,10 @@ table.meas th { color: var(--quiet); font-weight: 600; }
 .fb { font-size: .88rem; margin-top: 4px; min-height: 1.2em; }
 .fb.good { color: var(--good); font-weight: 600; }
 .fb.bad { color: var(--bad); }
-.fb.shown { color: var(--quiet); font-style: italic; }
+.fb.shown { color: var(--ink); }
+.fb .work { margin-top: 6px; padding: 8px 10px; background: #f3f7fd; border-left: 3px solid var(--accent); border-radius: 4px; line-height: 1.55; }
+.fb .worklbl { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--quiet); margin-bottom: 2px; }
+.fb .work .mono, .fb .work code { background: #fff; padding: 0 3px; border-radius: 3px; }
 .note { background: #fff8e1; border: 1px solid #f0dc9a; border-radius: 8px; padding: 10px 12px; font-size: .9rem; margin: 10px 0; }
 .tip { background: #eef4ff; border: 1px solid #c9dbff; border-radius: 8px; padding: 10px 12px; font-size: .9rem; margin: 10px 0; }
 code, .mono { font-family: ui-monospace, Consolas, monospace; font-size: .9em; }

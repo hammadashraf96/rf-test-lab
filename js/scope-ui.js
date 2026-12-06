@@ -338,8 +338,8 @@
       <li>Now slow the time base to <b>1 ms/div</b>. The scope has only 2,500 samples of memory, so it must sample slower to fill a longer screen.</li>
       <li>Look at the sample rate in the readout. When it drops below twice the signal frequency, the scope draws a false, slower wave: <b>aliasing</b>. It is the same effect you know from vibration measurements and from wagon wheels in films.</li></ol>`,
       qs: [
-        { p: 'With a 1 MHz sine at 1 ms/div, what sample rate does the readout show?', type: 'num', unit: 'Sa/s', tol: 0.02, truth: () => (MEM - 1) / (GX * 1e-3) },
-        { p: 'Is that sample rate above twice the signal frequency (2 MHz)?', type: 'choice', options: ['yes', 'no'], truth: () => 'no' },
+        { p: 'With a 1 MHz sine at 1 ms/div, what sample rate does the readout show?', type: 'num', unit: 'Sa/s', tol: 0.02, truth: () => (MEM - 1) / (GX * 1e-3), how: () => `The scope always fills its 2,500-point memory across the 10 divisions of the screen.<br>Time on screen = 10 div × 1 ms/div = 10 ms.<br>Sample rate = (2,500 − 1) intervals ÷ 10 ms = <b>${fmt((MEM - 1) / 10e-3, 'Sa/s', 3)}</b>.` },
+        { p: 'Is that sample rate above twice the signal frequency (2 MHz)?', type: 'choice', options: ['yes', 'no'], truth: () => 'no', how: () => `To draw a sine correctly the scope needs more than 2 samples per cycle (the Nyquist rule): more than 2 × 1 MHz = 2 MSa/s.<br>It only has about 250 kSa/s, 8 times too few, so it draws a false slow wave (aliasing). <b>No.</b> Fix: a faster time/div, so the samples are packed closer together.` },
       ],
     },
     sine: {
@@ -356,10 +356,10 @@
       </ol>
       <div class="tip">A stable picture means the trigger is working: every new capture starts at the same point on the wave, so the captures land on top of each other.</div>`,
       qs: [
-        { p: 'What is the frequency of the sine wave?', type: 'num', unit: 'Hz', tol: 0.03, truth: () => scn.answers.freq },
-        { p: 'What is its peak-to-peak voltage (with the probe set correctly)?', type: 'num', unit: 'V', tol: 0.05, truth: () => scn.answers.vpp },
-        { p: 'What is its DC offset (the mean level)?', type: 'num', unit: 'V', tol: 0.08, truth: () => scn.answers.offset },
-        { p: 'What does AC coupling do to this signal?', type: 'choice', options: ['removes the DC offset', 'doubles the amplitude', 'changes the frequency'], truth: () => 'removes the DC offset' },
+        { p: 'What is the frequency of the sine wave?', type: 'num', unit: 'Hz', tol: 0.03, truth: () => scn.answers.freq, how: () => { const f = scn.answers.freq, T = 1 / f, td = scn.autoset().tdiv, nd = T / td; return `The period T is one full cycle: from one rising crossing of the trigger level to the next.<br>At ${fmt(td, 's')}/div one cycle spans ${nd.toFixed(2)} div, so T = ${nd.toFixed(2)} × ${fmt(td, 's')} = ${fmt(T, 's', 3)}.<br>f = 1 ÷ T = 1 ÷ ${fmt(T, 's', 3)} = <b>${fmt(f, 'Hz', 3)}</b>.`; } },
+        { p: 'What is its peak-to-peak voltage (with the probe set correctly)?', type: 'num', unit: 'V', tol: 0.05, truth: () => scn.answers.vpp, how: () => { const a = scn.answers, vd = scn.autoset().vdiv[0], max = a.offset + a.vpp / 2, min = a.offset - a.vpp / 2; return `Vpp = highest point − lowest point = ${fmt(max, 'V', 3)} − (${fmt(min, 'V', 3)}) = <b>${fmt(a.vpp, 'V', 3)}</b>.<br>By counting: at ${fmt(vd, 'V')}/div the wave spans ${(a.vpp / vd).toFixed(2)} div, and ${(a.vpp / vd).toFixed(2)} × ${fmt(vd, 'V')} = ${fmt(a.vpp, 'V', 3)}.<br>If the channel were left on 1X with a 10X probe, it would read 10 times too small: ${fmt(a.vpp / 10, 'V', 3)}.`; } },
+        { p: 'What is its DC offset (the mean level)?', type: 'num', unit: 'V', tol: 0.08, truth: () => scn.answers.offset, how: () => { const a = scn.answers, max = a.offset + a.vpp / 2, min = a.offset - a.vpp / 2; return `The offset is the middle (average) of the wave: (max + min) ÷ 2 = (${fmt(max, 'V', 3)} + (${fmt(min, 'V', 3)})) ÷ 2 = <b>${fmt(a.offset, 'V', 3)}</b>. The "Mean" row shows the same thing. You only see it with <b>DC</b> coupling.`; } },
+        { p: 'What does AC coupling do to this signal?', type: 'choice', options: ['removes the DC offset', 'doubles the amplitude', 'changes the frequency'], truth: () => 'removes the DC offset', how: () => `AC coupling puts a capacitor in series with the input. A capacitor is an open gap to DC (see the RLC page), so the steady part, the ${fmt(scn.answers.offset, 'V', 3)} offset, is blocked and the wave is re-centred on 0 V. The shape, amplitude and frequency are unchanged.` },
       ],
     },
     clock: {
@@ -375,11 +375,11 @@
       </ol>
       <div class="note">Try the rise time again with the bandwidth at 100 MHz. The scope's own rise time (0.35 ÷ 100 MHz = 3.5 ns) adds to the clock's, so the edge looks slower than it really is.</div>`,
       qs: [
-        { p: 'Clock frequency?', type: 'num', unit: 'Hz', tol: 0.02, truth: () => scn.answers.freq },
-        { p: 'Duty cycle, in %?', type: 'num', unit: '', tol: 0.04, truth: () => scn.answers.duty },
-        { p: 'Rise time (10–90%), measured with 1 GHz bandwidth?', type: 'num', unit: 's', tol: 0.15, truth: () => Math.sqrt(scn.answers.tr ** 2 + (0.35 / 1e9) ** 2) },
-        { p: 'High level (Top)?', type: 'num', unit: 'V', tol: 0.04, truth: () => scn.answers.vhi },
-        { p: 'At 100 MHz bandwidth, why does the rise time look slower?', type: 'choice', options: ['the scope is too slow for the edge', 'the clock changed', 'the probe is set to 1X'], truth: () => 'the scope is too slow for the edge' },
+        { p: 'Clock frequency?', type: 'num', unit: 'Hz', tol: 0.02, truth: () => scn.answers.freq, how: () => { const f = scn.answers.freq, T = 1 / f; return `Period T = time from one rising edge to the next (measure at the 50% level) = ${fmt(T, 's', 3)}.<br>f = 1 ÷ T = 1 ÷ ${fmt(T, 's', 3)} = <b>${fmt(f, 'Hz', 3)}</b>.`; } },
+        { p: 'Duty cycle, in %?', type: 'num', unit: '', tol: 0.04, truth: () => scn.answers.duty, how: () => { const a = scn.answers, T = 1 / a.freq, th = T * a.duty / 100; return `Duty cycle = time high ÷ period × 100, both measured at the 50% level.<br>Time high = ${fmt(th, 's', 3)}, period = ${fmt(T, 's', 3)}.<br>${fmt(th, 's', 3)} ÷ ${fmt(T, 's', 3)} × 100 = <b>${a.duty.toFixed(0)} %</b>.`; } },
+        { p: 'Rise time (10–90%), measured with 1 GHz bandwidth?', type: 'num', unit: 's', tol: 0.15, truth: () => Math.sqrt(scn.answers.tr ** 2 + (0.35 / 1e9) ** 2), how: () => { const tr = scn.answers.tr, ts = 0.35 / 1e9, m = Math.sqrt(tr ** 2 + ts ** 2); return `What you see is the clock's real edge blurred by the scope's own rise time. They add as a root-sum-of-squares:<br>scope rise time = 0.35 ÷ bandwidth = 0.35 ÷ 1 GHz = ${fmt(ts, 's', 3)}<br>measured = √(real² + scope²) = √(${fmt(tr, 's', 3)}² + ${fmt(ts, 's', 3)}²) = <b>${fmt(m, 's', 3)}</b><br>The real edge is ${fmt(tr, 's', 3)}, so the scope adds only ${((m / tr - 1) * 100).toFixed(0)} %: good enough.`; } },
+        { p: 'High level (Top)?', type: 'num', unit: 'V', tol: 0.04, truth: () => scn.answers.vhi, how: () => `Top is the level the signal sits at most of the time while high (the scope finds it from a histogram), so short overshoot spikes do not count. Read it from the "Top" row, or put a cursor on the flat high part: <b>${fmt(scn.answers.vhi, 'V', 3)}</b>. For 3.3 V logic it should be close to 3.3 V.` },
+        { p: 'At 100 MHz bandwidth, why does the rise time look slower?', type: 'choice', options: ['the scope is too slow for the edge', 'the clock changed', 'the probe is set to 1X'], truth: () => 'the scope is too slow for the edge', how: () => { const tr = scn.answers.tr, ts = 0.35 / 100e6, m = Math.sqrt(tr ** 2 + ts ** 2); return `Scope rise time = 0.35 ÷ 100 MHz = ${fmt(ts, 's', 3)}.<br>Measured = √(${fmt(tr, 's', 3)}² + ${fmt(ts, 's', 3)}²) = ${fmt(m, 's', 3)}, almost all of it from the scope. Rule: the scope's rise time should be at least 3 to 5 times faster than the edge you measure.`; } },
       ],
     },
     pulse: {
@@ -393,9 +393,9 @@
       <li>Measure the pulse with <b>+Width</b> (measured at 50% of its height) and <b>Top</b>.</li>
       </ol>`,
       qs: [
-        { p: 'Pulse width (at 50%)?', type: 'num', unit: 's', tol: 0.1, truth: () => scn.answers.width },
-        { p: 'Pulse height (Top)?', type: 'num', unit: 'V', tol: 0.06, truth: () => scn.answers.amp },
-        { p: 'Which trigger mode keeps a rare pulse on screen?', type: 'choice', options: ['auto', 'normal or single'], truth: () => 'normal or single' },
+        { p: 'Pulse width (at 50%)?', type: 'num', unit: 's', tol: 0.1, truth: () => scn.answers.width, how: () => { const a = scn.answers; return `Width is measured between the two 50% crossings: 50% of ${fmt(a.amp, 'V', 3)} = ${fmt(a.amp / 2, 'V', 3)}.<br>Width = time of falling crossing − time of rising crossing = <b>${fmt(a.width, 's', 3)}</b>. With cursors: A on the rising edge at ${fmt(a.amp / 2, 'V', 3)}, B on the falling edge, read Δt.`; } },
+        { p: 'Pulse height (Top)?', type: 'num', unit: 'V', tol: 0.06, truth: () => scn.answers.amp, how: () => `Read the flat top of the pulse (the "Top" row, or a cursor): <b>${fmt(scn.answers.amp, 'V', 3)}</b>. Check the V/div: at 1 V/div that is ${(scn.answers.amp).toFixed(1)} divisions tall.` },
+        { p: 'Which trigger mode keeps a rare pulse on screen?', type: 'choice', options: ['auto', 'normal or single'], truth: () => 'normal or single', how: () => `<b>Auto</b> redraws the screen even when nothing triggers, so a rare pulse is wiped out by the next empty capture. <b>Normal</b> only redraws when a trigger happens, so the last pulse stays on screen. <b>Single</b> captures one trigger and stops.` },
       ],
     },
     buffer: {
@@ -410,10 +410,10 @@
       <li>Measure the output rise or fall time.</li>
       </ol>`,
       qs: [
-        { p: 'Is it a buffer or an inverter?', type: 'choice', options: ['buffer', 'inverter'], truth: () => scn.answers.kind },
-        { p: 'Propagation delay (input 50% to output 50%)?', type: 'num', unit: 's', tol: 0.1, truth: () => scn.answers.tpd },
-        { p: 'Output edge time (10–90%), with the short ground and 1 GHz bandwidth?', type: 'num', unit: 's', tol: 0.2, truth: () => Math.sqrt(scn.answers.trOut ** 2 + (0.35 / 1e9) ** 2) },
-        { p: 'What caused the ringing at the start?', type: 'choice', options: ['the long probe ground lead', 'a faulty buffer', 'the trigger level'], truth: () => 'the long probe ground lead' },
+        { p: 'Is it a buffer or an inverter?', type: 'choice', options: ['buffer', 'inverter'], truth: () => scn.answers.kind, how: () => scn.answers.kind === 'buffer' ? `When the input (CH1) rises, the output (CH2) also rises a moment later: it copies the input, so it is a <b>buffer</b>.` : `When the input (CH1) rises, the output (CH2) falls a moment later: it does the opposite, so it is an <b>inverter</b>.` },
+        { p: 'Propagation delay (input 50% to output 50%)?', type: 'num', unit: 's', tol: 0.1, truth: () => scn.answers.tpd, how: () => { const t = scn.answers.tpd; return `Both signals swing 0 to 3.3 V, so 50% = 1.65 V.<br>Delay = (time the output crosses 1.65 V) − (time the input crosses 1.65 V).<br>With the input crossing at t = 0 (the trigger), the output crosses at ${fmt(t, 's', 3)}, so the delay = <b>${fmt(t, 's', 3)}</b>.`; } },
+        { p: 'Output edge time (10–90%), with the short ground and 1 GHz bandwidth?', type: 'num', unit: 's', tol: 0.2, truth: () => Math.sqrt(scn.answers.trOut ** 2 + (0.35 / 1e9) ** 2), how: () => { const tr = scn.answers.trOut, ts = 0.35 / 1e9, m = Math.sqrt(tr ** 2 + ts ** 2); return `10% and 90% of 3.3 V are 0.33 V and 2.97 V. The time between them is the edge time.<br>The scope adds its own rise time (0.35 ÷ 1 GHz = ${fmt(ts, 's', 3)}): √(${fmt(tr, 's', 3)}² + ${fmt(ts, 's', 3)}²) = <b>${fmt(m, 's', 3)}</b>.`; } },
+        { p: 'What caused the ringing at the start?', type: 'choice', options: ['the long probe ground lead', 'a faulty buffer', 'the trigger level'], truth: () => 'the long probe ground lead', how: () => `A long ground clip is about 15 to 20 nH of inductance. With the probe tip's capacitance of about 10 pF it forms an RLC circuit with little damping, which rings at f = 1 ÷ (2π√(LC)) ≈ 1 ÷ (2π√(18 nH × 10 pF)) ≈ 375 MHz. The short spring has far less inductance, so the ringing disappears. That proves it was the probe, not the buffer.` },
       ],
     },
     i2c: {
@@ -432,10 +432,10 @@
       <li>Convert the binary to hex. For example 1010000 = 0x50. Check your work with the <b>Decode</b> button.</li>
       </ol>`,
       qs: [
-        { p: 'Device address (7-bit, in hex, for example 0x50)?', type: 'hex', truth: () => scn.answers.addr },
-        { p: 'Read or write?', type: 'choice', options: ['write', 'read'], truth: () => scn.answers.rw },
-        { p: 'Did the device acknowledge its address?', type: 'choice', options: ['ack', 'nack'], truth: () => scn.answers.ack },
-        { p: 'Data byte in hex (type "none" if no data was sent)?', type: 'hex', truth: () => scn.answers.data },
+        { p: 'Device address (7-bit, in hex, for example 0x50)?', type: 'hex', truth: () => scn.answers.addr, how: () => { const v = parseInt(scn.answers.addr, 16), b = v.toString(2).padStart(7, '0'), b8 = '0' + b; return `Read SDA on each rising SCL edge after START. Bits 1 to 7 are: <span class="mono">${b}</span> (most significant first).<br>Add a 0 in front to make 8 bits and split into groups of 4: <span class="mono">${b8.slice(0, 4)} ${b8.slice(4)}</span>.<br>Each group is one hex digit: ${b8.slice(0, 4)} = ${parseInt(b8.slice(0, 4), 2).toString(16).toUpperCase()}, ${b8.slice(4)} = ${parseInt(b8.slice(4), 2).toString(16).toUpperCase()}, so the address = <b>${scn.answers.addr}</b>.`; } },
+        { p: 'Read or write?', type: 'choice', options: ['write', 'read'], truth: () => scn.answers.rw, how: () => `Bit 8, right after the 7 address bits, is R/W. Here SDA is ${scn.answers.rw === 'read' ? '1 (high) = <b>read</b>' : '0 (low) = <b>write</b>'}.` },
+        { p: 'Did the device acknowledge its address?', type: 'choice', options: ['ack', 'nack'], truth: () => scn.answers.ack, how: () => `Bit 9 is the acknowledge. The master lets go of SDA; if a device with that address exists, it pulls SDA low. Here SDA is ${scn.answers.ack === 'ack' ? '0 (low) = <b>ACK</b>: the device answered' : '1 (high) = <b>NACK</b>: nobody answered, so the master sends STOP'}.` },
+        { p: 'Data byte in hex (type "none" if no data was sent)?', type: 'hex', truth: () => scn.answers.data, how: () => { if (scn.answers.data === 'none') return `The address was NACKed, so the master stopped: no data byte was sent. Answer <b>none</b>.`; const v = parseInt(scn.answers.data, 16), b = v.toString(2).padStart(8, '0'); return `After the ACK, the next 8 bits are data: <span class="mono">${b}</span>.<br>Split into groups of 4: <span class="mono">${b.slice(0, 4)} ${b.slice(4)}</span> = ${parseInt(b.slice(0, 4), 2).toString(16).toUpperCase()} and ${parseInt(b.slice(4), 2).toString(16).toUpperCase()}, so the data = <b>${scn.answers.data}</b> (${v} in decimal).`; } },
       ],
     },
   };
@@ -466,8 +466,7 @@
       };
       d.querySelector('.reveal').onclick = () => {
         const t = q.truth();
-        fb.textContent = 'Answer: ' + (q.type === 'num' ? (q.unit ? fmt(t, q.unit) : Number(t.toPrecision(3))) : t);
-        fb.className = 'fb shown';
+        Lab.showAnswer(fb, q.type === 'num' ? (q.unit ? fmt(t, q.unit, 3) : Number(t.toPrecision(3))) : t, q.how ? q.how() : '');
       };
       qd.appendChild(d);
     });

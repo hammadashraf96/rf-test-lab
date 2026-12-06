@@ -112,6 +112,12 @@
     });
   }
 
+  // Show the answer plus the worked calculation (HTML) under a question
+  function showAnswer(fb, answer, work) {
+    fb.innerHTML = '<b>Answer: ' + answer + '</b>' + (work ? '<div class="work"><div class="worklbl">How to work it out</div>' + work + '</div>' : '');
+    fb.className = 'fb shown';
+  }
+
   function clearFeedback(container) {
     container.querySelectorAll('.fb').forEach(f => { f.textContent = ''; f.className = 'fb'; });
     container.querySelectorAll('input').forEach(i => { i.value = ''; });
@@ -129,7 +135,7 @@
     }
   }
 
-  const api = { fmt, parseSI, seq125, erf, smoothStep, randn, pick, randRange, checkNumber, bindQuestion, clearFeedback, fillSelect };
+  const api = { fmt, parseSI, seq125, erf, smoothStep, randn, pick, randRange, checkNumber, bindQuestion, clearFeedback, fillSelect, showAnswer };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Lab = api;
 })(typeof window !== 'undefined' ? window : globalThis);
