@@ -15,8 +15,8 @@
   <a href="rlc.html" class="on">RLC</a>
 </header>
 <main>
-  <h1>RLC explorer: the electrical mass-spring-damper</h1>
-  <p class="lead">A series RLC circuit follows the same equation as a mass-spring-damper: the inductor is the mass, the capacitor is the spring, and the resistor is the damper. Move the sliders and watch resonance, Q and ringing change, exactly as they would for a vibrating system.</p>
+  <h1>RLC explorer: electricity as water in a pipe</h1>
+  <p class="lead">A series RLC circuit behaves like water in a pipe. The voltage is the <b>pressure</b> and the current is the <b>flow</b>. The resistor is a <b>valve</b> that restricts the flow. The inductor is a <b>heavy water wheel</b> in the pipe: hard to start and hard to stop. The capacitor is a <b>rubber membrane</b> across the pipe: it stretches and pushes back, but no water passes through it. Move the sliders and watch resonance, Q and ringing change.</p>
   <div class="grid2">
     <section>
       <div class="panel" style="margin-bottom:14px">
@@ -39,11 +39,11 @@
           <polygon id="iArrow" points="330,194 316,200 330,206" fill="#e65100"/>
           <g font-size="13" fill="#1f1f1d">
             <text x="108" y="125" id="srcLbl">1 V AC</text>
-            <text x="200" y="78" text-anchor="middle" font-weight="600" fill="#2b6fd6">R · damper</text>
+            <text x="200" y="78" text-anchor="middle" font-weight="600" fill="#2b6fd6">R · valve</text>
             <text x="200" y="96" text-anchor="middle" id="zR" class="mono"></text>
-            <text x="350" y="78" text-anchor="middle" font-weight="600" fill="#c2185b">L · mass</text>
+            <text x="350" y="78" text-anchor="middle" font-weight="600" fill="#c2185b">L · water wheel</text>
             <text x="350" y="96" text-anchor="middle" id="zL"></text>
-            <text x="596" y="106" font-weight="600" fill="#1d7a3a">C · spring</text>
+            <text x="596" y="106" font-weight="600" fill="#1d7a3a">C · membrane</text>
             <text x="596" y="124" id="zC"></text>
             <text x="330" y="222" text-anchor="middle" id="iLbl" fill="#e65100"></text>
           </g>
@@ -70,11 +70,11 @@
         <canvas id="wave" class="light"></canvas>
         <p id="acNote" style="font-size:.9rem"></p>
         <table class="ref">
-          <tr><th>Part</th><th>DC (0 Hz), after it settles</th><th>Low-frequency AC</th><th>High-frequency AC</th><th>Mechanical twin</th></tr>
-          <tr><td><b>R</b> resistor</td><td>Resists: V = I × R</td><td>Same R</td><td>Same R</td><td>Damper: resists speed the same at any frequency</td></tr>
-          <tr><td><b>L</b> inductor</td><td><b>Plain wire</b> (0 Ω)</td><td>Small opposition</td><td><b>Blocks</b> (X<sub>L</sub> = 2πfL grows)</td><td>Mass: easy to push slowly, hard to shake fast</td></tr>
-          <tr><td><b>C</b> capacitor</td><td><b>Open gap</b> (no current flows)</td><td><b>Blocks</b> (X<sub>C</sub> = 1 ÷ 2πfC is large)</td><td>Passes easily</td><td>Spring: a steady push just stretches it and holds; fast shaking passes through</td></tr>
-          <tr><td><b>Series RLC</b></td><td>No current; the capacitor charges to the full source voltage</td><td>Little current (C blocks)</td><td>Little current (L blocks)</td><td>At f₀ the mass and spring cancel and only the damper limits the motion</td></tr>
+          <tr><th>Part</th><th>DC (0 Hz), after it settles</th><th>Low-frequency AC</th><th>High-frequency AC</th><th>Water twin</th></tr>
+          <tr><td><b>R</b> resistor</td><td>Resists: V = I × R</td><td>Same R</td><td>Same R</td><td>Valve: restricts the flow the same at any speed</td></tr>
+          <tr><td><b>L</b> inductor</td><td><b>Plain wire</b> (0 Ω)</td><td>Small opposition</td><td><b>Blocks</b> (X<sub>L</sub> = 2πfL grows)</td><td>Heavy water wheel: a steady flow turns it freely; fast back-and-forth flow cannot get it moving</td></tr>
+          <tr><td><b>C</b> capacitor</td><td><b>Open gap</b> (no current flows)</td><td><b>Blocks</b> (X<sub>C</sub> = 1 ÷ 2πfC is large)</td><td>Passes easily</td><td>Rubber membrane: a steady pump stretches it until the flow stops; back-and-forth flow just flexes it and gets through</td></tr>
+          <tr><td><b>Series RLC</b></td><td>No current; the capacitor charges to the full source voltage</td><td>Little current (C blocks)</td><td>Little current (L blocks)</td><td>At f₀ the water sloshes between the wheel and the membrane, and only the valve limits the flow</td></tr>
         </table>
       </div>
     </section>
@@ -82,11 +82,11 @@
       <div class="panel">
         <h3 style="margin-top:0">Parts</h3>
         <div class="ctl" style="border:0;padding:0">
-          <label>R (damper) <input type="range" id="r" min="-1" max="3" step="0.01"></label>
+          <label>R (valve) <input type="range" id="r" min="-1" max="3" step="0.01"></label>
           <label><span></span><span class="mono" id="rv"></span></label>
-          <label>L (mass) <input type="range" id="l" min="-9" max="-5" step="0.01"></label>
+          <label>L (water wheel) <input type="range" id="l" min="-9" max="-5" step="0.01"></label>
           <label><span></span><span class="mono" id="lv"></span></label>
-          <label>C (spring) <input type="range" id="c" min="-12" max="-6" step="0.01"></label>
+          <label>C (membrane) <input type="range" id="c" min="-12" max="-6" step="0.01"></label>
           <label><span></span><span class="mono" id="cv"></span></label>
         </div>
         <div class="readout" id="out"></div>
@@ -100,13 +100,25 @@
     </aside>
   </div>
   <div class="panel howto" style="margin-top:16px">
-    <h2 style="margin-top:0">The formulas, side by side</h2>
+    <h2 style="margin-top:0">Electricity as water: the dictionary</h2>
     <table class="ref">
-      <tr><th></th><th>Mass-spring-damper</th><th>Series RLC</th></tr>
-      <tr><td>Natural frequency</td><td class="mono">f = (1/2π) √(k/m)</td><td class="mono">f₀ = 1 / (2π √(LC))</td></tr>
-      <tr><td>Damping ratio</td><td class="mono">ζ = c / (2√(km))</td><td class="mono">ζ = (R/2) √(C/L)</td></tr>
-      <tr><td>Quality factor</td><td class="mono">Q = 1 / (2ζ)</td><td class="mono">Q = (1/R) √(L/C)</td></tr>
-      <tr><td>Critical damping</td><td class="mono">c = 2√(km)</td><td class="mono">R = 2√(L/C)</td></tr>
+      <tr><th>Water in a pipe</th><th>Electric circuit</th></tr>
+      <tr><td>Pressure: how hard the water is pushed</td><td>Voltage, V (volts)</td></tr>
+      <tr><td>Flow rate: litres per second</td><td>Current, I (amps)</td></tr>
+      <tr><td>Volume of water moved</td><td>Charge, q (coulombs)</td></tr>
+      <tr><td>Valve or narrow pipe: more pressure is needed for more flow</td><td>Resistor: V = I × R</td></tr>
+      <tr><td>Heavy water wheel in the pipe: hard to start, hard to stop</td><td>Inductor, L (henries)</td></tr>
+      <tr><td>Rubber membrane across the pipe: stretches and pushes back, no water gets through</td><td>Capacitor, C (farads)</td></tr>
+      <tr><td>Steady pump</td><td>DC source</td></tr>
+      <tr><td>Piston pumping back and forth</td><td>AC source</td></tr>
+    </table>
+    <h2>The formulas</h2>
+    <table class="ref">
+      <tr><th></th><th>Series RLC</th><th>In water terms</th></tr>
+      <tr><td>Natural frequency</td><td class="mono">f₀ = 1 / (2π √(LC))</td><td>How fast the water sloshes back and forth between the wheel and the membrane</td></tr>
+      <tr><td>Damping ratio</td><td class="mono">ζ = (R/2) √(C/L)</td><td>How strongly the valve slows the sloshing</td></tr>
+      <tr><td>Quality factor</td><td class="mono">Q = (1/R) √(L/C)</td><td>Roughly how many times it sloshes before it settles</td></tr>
+      <tr><td>Critical damping</td><td class="mono">R = 2√(L/C)</td><td>The valve setting that settles fastest with no overshoot</td></tr>
     </table>
     <p>Underdamped (ζ &lt; 1): it overshoots and rings. Critically damped (ζ = 1): the fastest rise with no overshoot. Overdamped (ζ &gt; 1): slow, no overshoot.</p>
     <p>This is why a long oscilloscope ground lead causes ringing: the lead is an inductor, the probe tip has capacitance, and together with very little resistance they form an underdamped RLC circuit that rings after every fast edge.</p>
@@ -150,7 +162,7 @@
   function draw() {
     const { R, L, C } = st;
     const w0 = 1 / Math.sqrt(L * C), f0 = w0 / (2 * Math.PI), z = R / 2 * Math.sqrt(C / L), Q = Math.sqrt(L / C) / R;
-    $('out').textContent = `f₀ = ${fmt(f0, 'Hz')}\nζ (damping ratio) = ${z.toPrecision(3)}   Q = ${Q.toPrecision(3)}\nCritical damping at R = ${fmt(2 * Math.sqrt(L / C), 'Ω')}\nMechanical twin: m = L, c = R, k = 1/C\n${z < 1 ? 'Underdamped: it rings' : z === 1 ? 'Critically damped' : 'Overdamped: no ringing'}`;
+    $('out').textContent = `f₀ = ${fmt(f0, 'Hz')}\nζ (damping ratio) = ${z.toPrecision(3)}   Q = ${Q.toPrecision(3)}\nCritical damping at R = ${fmt(2 * Math.sqrt(L / C), 'Ω')}\nWater twin: R = valve, L = water wheel, C = membrane\n${z < 1 ? 'Underdamped: it rings' : z === 1 ? 'Critically damped' : 'Overdamped: no ringing'}`;
     // frequency response
     const fa = f0 / 100, fb = f0 * 100;
     const pts = [];
@@ -260,7 +272,7 @@
       wx.fillStyle = col; wx.textAlign = 'left'; wx.fillText(name, mlw + 10 + si * 130, mt + 14);
     });
     $('acNote').innerHTML = dc
-      ? 'With a steady DC source, current flows only briefly while the capacitor charges (that is the step response above). Once settled, no current flows, so R and L have no voltage across them and the capacitor holds the full 1 V. <b>Mechanical twin:</b> push a mass on a spring with a constant force: it moves, settles, and the spring holds the force with nothing moving.'
+      ? 'With a steady DC source, current flows only briefly while the capacitor charges (that is the step response above). Once settled, no current flows, so R and L have no voltage across them and the capacitor holds the full 1 V. <b>Water twin:</b> a steady pump pushes water against the membrane. Water flows until the membrane is stretched, then the flow stops and the membrane holds the pressure.'
       : `The voltages across L and C always point opposite ways (half a cycle apart), so they partly cancel. ${Math.abs(ac.k) < 0.05 ? `At resonance they cancel completely, and each can be much bigger than the source: here ${fmt(vL, 'V', 3)}, about Q times the source.` : 'Move to resonance to see them cancel completely.'} The voltage across R is in step with the current.`;
   }
 
@@ -276,7 +288,7 @@
   }
   const QS = [
     { p: () => `L = ${fmt(ex.L, 'H')} and C = ${fmt(ex.C, 'F')}. What is the resonant frequency?`, unit: 'Hz', tol: 0.03, truth: () => 1 / (2 * Math.PI * Math.sqrt(ex.L * ex.C)), how: () => f0Work(ex.L, ex.C) },
-    { p: () => `For the same L and C, what resistance gives critical damping (no overshoot, fastest rise)?`, unit: 'Ω', tol: 0.04, truth: () => 2 * Math.sqrt(ex.L / ex.C), how: () => { const r = ex.L / ex.C; return `Critical damping means damping ratio ζ = 1. For a series RLC, ζ = (R ÷ 2) × √(C ÷ L), so R = 2 × √(L ÷ C).<br>L ÷ C = ${fmt(ex.L, 'H', 3)} ÷ ${fmt(ex.C, 'F', 3)} = ${Number(r.toPrecision(4))} Ω²<br>√(${Number(r.toPrecision(4))}) = ${fmt(Math.sqrt(r), 'Ω', 3)}<br>R = 2 × ${fmt(Math.sqrt(r), 'Ω', 3)} = <b>${fmt(2 * Math.sqrt(r), 'Ω', 3)}</b>.<br>Mechanical twin: critical damping c = 2√(km). Less R rings; more R is slow.`; } },
+    { p: () => `For the same L and C, what resistance gives critical damping (no overshoot, fastest rise)?`, unit: 'Ω', tol: 0.04, truth: () => 2 * Math.sqrt(ex.L / ex.C), how: () => { const r = ex.L / ex.C; return `Critical damping means damping ratio ζ = 1. For a series RLC, ζ = (R ÷ 2) × √(C ÷ L), so R = 2 × √(L ÷ C).<br>L ÷ C = ${fmt(ex.L, 'H', 3)} ÷ ${fmt(ex.C, 'F', 3)} = ${Number(r.toPrecision(4))} Ω²<br>√(${Number(r.toPrecision(4))}) = ${fmt(Math.sqrt(r), 'Ω', 3)}<br>R = 2 × ${fmt(Math.sqrt(r), 'Ω', 3)} = <b>${fmt(2 * Math.sqrt(r), 'Ω', 3)}</b>.<br>Water twin: the valve opening that stops the sloshing fastest without overshooting. A more open valve (less R) rings; a more closed valve (more R) is slow.`; } },
     { p: () => `A scope probe's long ground lead is about 15 nH, and the probe tip is about 10 pF. At what frequency will it ring?`, unit: 'Hz', tol: 0.04, truth: () => 1 / (2 * Math.PI * Math.sqrt(15e-9 * 10e-12)), how: () => f0Work(15e-9, 10e-12) + '<br>That is why a long ground lead adds ringing at a few hundred MHz on fast edges.' },
   ];
   function renderQs() {
