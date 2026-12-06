@@ -9,6 +9,7 @@
 <body>
 <header class="top">
   <a class="brand" href="index.html">RF and Test Engineering Lab</a>
+  <a href="terms.html">Understanding terms</a>
   <a href="scope.html">Oscilloscope</a>
   <a href="tdr.html">TDR</a>
   <a href="vna.html">VNA</a>
@@ -17,6 +18,53 @@
 <main>
   <h1>RLC explorer: electricity as water in a pipe</h1>
   <p class="lead">A series RLC circuit behaves like water in a pipe. The voltage is the <b>pressure</b> and the current is the <b>flow</b>. The resistor is a <b>valve</b> that restricts the flow. The inductor is a <b>heavy water wheel</b> in the pipe: hard to start and hard to stop. The capacitor is a <b>rubber membrane</b> across the pipe: it stretches and pushes back, but no water passes through it. Move the sliders and watch resonance, Q and ringing change.</p>
+  <div class="panel" id="pipePanel" style="margin-bottom:18px">
+    <h2 style="margin-top:0">See it as real water: the pipe loop</h2>
+    <p style="margin-top:0">This is the same series circuit built from real plumbing. The pump pushes water round the loop. Every part below is live: the computer solves the circuit equation and moves the water, the valve, the wheel and the membrane to match. Each gauge shows the pressure (voltage) across that part.</p>
+    <canvas id="loopCv" class="light"></canvas>
+    <div class="controls">
+      <div class="ctl">
+        <h4>Pump</h4>
+        <label>Type <select id="wMode"><option value="dc">Steady pump (DC)</option><option value="ac" selected>Piston (AC)</option></select></label>
+        <label>Pressure <input type="range" id="wV" min="0.2" max="2" step="0.05" value="1"><span class="mono" id="wVv"></span></label>
+        <label>Piston speed <input type="range" id="wF" min="-1.7" max="0" step="0.01" value="-0.8"><span class="mono" id="wFv"></span></label>
+        <label><span></span><span><button id="wOn">Switch pump off</button></span></label>
+      </div>
+      <div class="ctl">
+        <h4>Parts in the loop</h4>
+        <label><span><input type="checkbox" id="wPR" checked> Valve (R)</span><input type="range" id="wR" min="-1.3" max="0.8" step="0.01" value="-0.3"><span class="mono" id="wRv"></span></label>
+        <label><span><input type="checkbox" id="wPL" checked> Wheel (L)</span><input type="range" id="wL" min="-1" max="0.8" step="0.01" value="0"><span class="mono" id="wLv"></span></label>
+        <label><span><input type="checkbox" id="wPC" checked> Membrane (C)</span><input type="range" id="wC" min="-1" max="0.8" step="0.01" value="0"><span class="mono" id="wCv"></span></label>
+      </div>
+      <div class="ctl">
+        <h4>Faults and playback</h4>
+        <label><span><input type="checkbox" id="wOpen"> Open circuit (valve shut)</span></label>
+        <label><span><input type="checkbox" id="wShort"> Short circuit (bypass)</span></label>
+        <label>Speed <select id="wSpeed"><option value="0.5">Slow</option><option value="1" selected>Normal</option><option value="2">Fast</option></select></label>
+        <label><span></span><span><button id="wPause">Pause</button> <button id="wReset">Empty the loop</button></span></label>
+      </div>
+      <div class="ctl">
+        <h4>Values</h4>
+        <label><span><input type="checkbox" id="wReal"> Use the real R, L, C from the sliders on this page</span></label>
+        <p style="font-size:.8rem;color:var(--quiet);margin:4px 0 0">Off: easy round numbers, so you can see the water move. On: the real values, slowed down millions of times.</p>
+      </div>
+    </div>
+    <div class="readout" id="wOut"></div>
+    <div class="bar" style="margin-top:10px"><b>Try:</b>
+      <button data-try="cap">How a capacitor works</button>
+      <button data-try="ind">How an inductor works</button>
+      <button data-try="res">Resonance</button>
+      <button data-try="ring">Ringing</button>
+      <button data-try="dcblock">C blocks DC</button>
+      <button data-try="lblock">L blocks fast AC</button>
+    </div>
+    <p id="wTry" class="tip" style="display:none"></p>
+    <div class="grid3" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:6px">
+      <div><h3>Capacitor = rubber membrane</h3><p>Water cannot get through the membrane. When flow pushes in, the membrane stretches and pushes back harder and harder, until the flow stops. More capacitance = a softer, bigger membrane: it takes more water before it pushes back. A steady pump (DC) just fills it, then the flow stops: <b>a capacitor blocks DC</b>. A piston (AC) only needs to stretch it a little each way, so the water sloshes freely: <b>a capacitor passes AC</b>, and the faster the piston, the easier it passes.</p><img src="img/f/vc.svg" alt="V_C = q / C" style="height:44px"></div>
+      <div><h3>Inductor = heavy water wheel</h3><p>All the water has to turn the wheel. A heavy wheel is hard to get spinning and hard to stop: it fights any <i>change</i> in flow. Once spinning at a steady rate it costs nothing, so <b>an inductor passes DC</b>. A fast piston keeps trying to reverse it, and the heavy wheel never gets going: <b>an inductor blocks fast AC</b>. More inductance = a heavier wheel.</p><img src="img/f/vl.svg" alt="V_L = L dI/dt" style="height:44px"></div>
+      <div><h3>Both together = sloshing</h3><p>The wheel keeps water moving and stretches the membrane. The membrane pushes it back and spins the wheel the other way. Energy swaps between the two at the natural frequency. The valve turns some of it into heat each time, so the sloshing dies away. If the piston moves at exactly that frequency, the flow becomes huge: that is <b>resonance</b>.</p><img src="img/f/f0.svg" alt="f0 = 1 / (2 pi sqrt(LC))" style="height:52px"></div>
+    </div>
+  </div>
   <div class="grid2">
     <section>
       <div class="panel" style="margin-bottom:14px">
@@ -115,9 +163,9 @@
     <h2>The formulas</h2>
     <table class="ref">
       <tr><th></th><th>Series RLC</th><th>In water terms</th></tr>
-      <tr><td>Natural frequency</td><td class="mono">f₀ = 1 / (2π √(LC))</td><td>How fast the water sloshes back and forth between the wheel and the membrane</td></tr>
+      <tr><td>Natural frequency</td><td><img src="img/f/f0.svg" alt="f0" style="height:46px"></td><td>How fast the water sloshes back and forth between the wheel and the membrane</td></tr>
       <tr><td>Damping ratio</td><td class="mono">ζ = (R/2) √(C/L)</td><td>How strongly the valve slows the sloshing</td></tr>
-      <tr><td>Quality factor</td><td class="mono">Q = (1/R) √(L/C)</td><td>Roughly how many times it sloshes before it settles</td></tr>
+      <tr><td>Quality factor</td><td><img src="img/f/q.svg" alt="q" style="height:46px"></td><td>Roughly how many times it sloshes before it settles</td></tr>
       <tr><td>Critical damping</td><td class="mono">R = 2√(L/C)</td><td>The valve setting that settles fastest with no overshoot</td></tr>
     </table>
     <p>Underdamped (ζ &lt; 1): it overshoots and rings. Critically damped (ζ = 1): the fastest rise with no overshoot. Overdamped (ζ &gt; 1): slow, no overshoot.</p>
@@ -130,7 +178,7 @@
 (function () {
   const { fmt, pick } = Lab;
   const $ = id => document.getElementById(id);
-  const st = { R: 10, L: 100e-9, C: 100e-12 };
+  const st = { R: 10, L: 100e-9, C: 100e-12 }; window.rlcState = st;
   function size(cv, w, h) { const r = window.devicePixelRatio || 1; cv.width = w * r; cv.height = h * r; const x = cv.getContext('2d'); x.setTransform(r, 0, 0, r, 0, 0); return x; }
   const fx = size($('freq'), 900, 320), sx = size($('step'), 900, 320);
   const ML = 60, MR = 16, MT = 16, MB = 36, W = 900, H = 320;
@@ -305,6 +353,64 @@
   $('newvals').onclick = () => { newEx(); renderQs(); };
   renderQs();
   sync();
+})();
+</script>
+<script src="js/water.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id), si = Water.si;
+  const loop = new Water.Loop($('loopCv'), { mode: 'ac' });
+  const P = loop.p;
+  const pow = id => Math.pow(10, +$(id).value);
+  function read() {
+    P.mode = $('wMode').value; P.V = +$('wV').value; P.f = pow('wF');
+    P.parts = { R: $('wPR').checked, L: $('wPL').checked, C: $('wPC').checked };
+    P.open = $('wOpen').checked; P.short = $('wShort').checked; P.speed = +$('wSpeed').value;
+    P.real = $('wReal').checked; P.units = P.real;
+    if (P.real) { const s = window.rlcState; P.R = s.R; P.L = s.L; P.C = s.C; if (P.mode === 'ac') P.f = 1 / (2 * Math.PI * Math.sqrt(s.L * s.C)) * pow('wF') / 0.16; }
+    else { P.R = pow('wR'); P.L = pow('wL'); P.C = pow('wC'); }
+    $('wVv').textContent = P.real ? P.V.toFixed(2) + ' V' : P.V.toFixed(2);
+    $('wFv').textContent = P.real ? si(P.f, 'Hz') : P.f.toFixed(2) + ' /s';
+    $('wRv').textContent = P.real ? si(P.R, 'Ω') : P.R.toFixed(2);
+    $('wLv').textContent = P.real ? si(P.L, 'H') : P.L.toFixed(2);
+    $('wCv').textContent = P.real ? si(P.C, 'F') : P.C.toFixed(2);
+    ['wR', 'wL', 'wC'].forEach(id => $(id).disabled = P.real);
+    $('wF').disabled = P.mode === 'dc'; $('wOn').disabled = P.mode !== 'dc';
+  }
+  document.querySelectorAll('#pipePanel input, #pipePanel select').forEach(e => e.addEventListener('input', read));
+  $('wOn').onclick = () => { P.on = !P.on; $('wOn').textContent = P.on ? 'Switch pump off' : 'Switch pump on'; };
+  $('wPause').onclick = () => { loop.running = !loop.running; $('wPause').textContent = loop.running ? 'Pause' : 'Play'; };
+  $('wReset').onclick = () => loop.reset();
+  const tries = {
+    cap: [{ wMode: 'dc', wPR: 1, wPL: 0, wPC: 1, wR: -0.3, wC: 0 }, 'A steady pump pushes water into the membrane. At first the flow is big (the membrane is slack). As it stretches it pushes back, the membrane gauge climbs to match the pump, and the flow drops to zero. Now press "Switch pump off": the stretched membrane pushes the water back the other way. That stored push is the stored charge. Try a bigger C: it takes longer to fill.'],
+    ind: [{ wMode: 'dc', wPR: 1, wPL: 1, wPC: 0, wR: -0.3, wL: 0.5 }, 'A steady pump starts pushing, but the heavy wheel resists starting: at first all the pressure is across the wheel and the flow grows slowly. Once it spins steadily, the wheel needs no pressure at all, and only the valve limits the flow. Press "Switch pump off": the wheel keeps the water moving for a while. Try a heavier L.'],
+    res: [{ wMode: 'ac', wPR: 1, wPL: 1, wPC: 1, wR: -0.7, wL: 0, wC: 0, wF: -0.8 }, 'The piston moves at the loop\'s natural frequency (0.16 per second for L = C = 1). The wheel and membrane effects cancel, so only the valve limits the flow, and the flow grows large. Move "Piston speed" away from the middle and watch the flow shrink.'],
+    ring: [{ wMode: 'dc', wPR: 1, wPL: 1, wPC: 1, wR: -1.2, wL: 0, wC: 0 }, 'A nearly open valve (small R). The pump starts, the wheel overshoots, the membrane overfills, and the water sloshes back and forth before settling. That is ringing, like a probe with a long ground lead. Close the valve (raise R) and the sloshing dies faster.'],
+    dcblock: [{ wMode: 'dc', wPR: 1, wPL: 0, wPC: 1, wR: -0.3, wC: 0 }, 'With a steady pump, the membrane fills and then the flow is zero forever: a capacitor blocks DC. Now switch the pump type to Piston (AC): the water keeps sloshing through. Raise the piston speed and the flow gets bigger.'],
+    lblock: [{ wMode: 'ac', wPR: 1, wPL: 1, wPC: 0, wR: -0.3, wL: 0.7, wF: 0 }, 'A fast piston and a heavy wheel: the wheel barely moves before the piston reverses, so very little water flows. An inductor blocks fast AC. Slow the piston down and the flow grows. With a steady pump (DC) the wheel just spins: it passes DC.']
+  };
+  document.querySelectorAll('[data-try]').forEach(b => b.onclick = () => {
+    const [set, msg] = tries[b.dataset.try];
+    $('wReal').checked = false; $('wOpen').checked = false; $('wShort').checked = false;
+    for (const k in set) { const e = $(k); if (e.type === 'checkbox') e.checked = !!set[k]; else e.value = set[k]; }
+    P.on = true; $('wOn').textContent = 'Switch pump off';
+    read(); loop.reset(); $('wTry').style.display = ''; $('wTry').textContent = msg;
+  });
+  let tick = 0;
+  loop.onframe = l => {
+    if (P.real && tick % 15 === 0) read();
+    if (++tick % 6) return;
+    const { R, L, C } = l.eff(), u = P.real;
+    const eC = P.parts.C ? 0.5 * l.q * l.q / C : 0, eL = P.parts.L ? 0.5 * L * l.I * l.I : 0;
+    const f0 = P.parts.L && P.parts.C ? 1 / (2 * Math.PI * Math.sqrt(L * C)) : NaN;
+    const bar = (e, t) => { const n = Math.round(20 * e / Math.max(eC + eL, 1e-30)); return '█'.repeat(n) + '·'.repeat(20 - n); };
+    $('wOut').textContent =
+      `Flow (current) ${u ? si(l.I, 'A') : l.I.toFixed(3)}    Water pushed into the membrane (charge) ${u ? si(l.q, 'C') : l.q.toFixed(3)}\n` +
+      (P.parts.L && P.parts.C ? `Energy in the spinning wheel   ${bar(eL)}\nEnergy in the stretched membrane ${bar(eC)}\n` : '') +
+      (isNaN(f0) ? '' : `Natural sloshing frequency f0 = ${u ? si(f0, 'Hz') : f0.toFixed(3) + ' per second'}`) +
+      (P.mode === 'ac' && !isNaN(f0) ? `    piston: ${u ? si(P.f, 'Hz') : P.f.toFixed(3) + ' per second'}` : '');
+  };
+  read();
 })();
 </script>
 </body>

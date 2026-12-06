@@ -9,7 +9,8 @@ Interactive, browser-based simulators for learning the core instruments of RF an
 | [Virtual oscilloscope](scope.html) | Triggering a sine wave; checking a clock (frequency, duty cycle, rise time, bandwidth limits); catching a rare pulse with Normal and Single trigger modes; measuring a buffer's propagation delay and fixing probe ground-lead ringing; decoding an I2C bus by hand. Also probe attenuation, AC/DC coupling, sample rate and aliasing. |
 | [TDR simulator](tdr.html) | Identifying opens, shorts and thrus; calculating distance, reflection coefficient and impedance; finding a bad trace section; telling capacitive from inductive features; rise time and resolution. Includes a line builder. |
 | [VNA and calibration](vna.html) | SOL + thru calibration on an instrument with realistic hidden errors; verification; measuring an antenna, resistor, cable and low-pass filter; Smith chart; calibration methods (SOLT, SOLR, TRL, LRM/LRRM, ECal); measurement procedure; connector types; probe types and GSG on-wafer probes. |
-| [RLC explorer](rlc.html) | Resonance, damping and Q, explained with water in a pipe (pressure, flow, valve, water wheel, membrane). |
+| [RLC explorer](rlc.html) | A live water-pipe loop (pump, valve, water wheel, membrane) where every value can be changed, plus resonance, damping and Q plots. |
+| [Understanding terms](terms.html) | 30 glossary terms, from voltage to S-parameters, each with its own live water simulation. |
 
 ## Running it
 
