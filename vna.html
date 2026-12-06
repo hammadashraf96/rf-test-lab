@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VNA and Calibration · RF and Test Engineering Lab</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">RF and Test Engineering Lab</a>
+  <a href="scope.html">Oscilloscope</a>
+  <a href="tdr.html">TDR</a>
+  <a href="vna.html" class="on">VNA</a>
+  <a href="rlc.html">RLC</a>
+</header>
+<main>
+  <h1>Vector network analyzer (VNA) and calibration</h1>
+  <p class="lead">A VNA sweeps a sine wave across frequency and measures, at every frequency, how much of it reflects back (S11) and how much gets through (S21), including the timing (phase). Its cables and ports add their own errors, so you calibrate first. This simulated VNA has realistic hidden errors: calibrate it and see them disappear.</p>
+
+  <div class="grid2">
+    <section>
+      <canvas id="rect" class="light"></canvas>
+      <div class="readout" id="mkout"></div>
+      <div class="bar"><span id="calstate" class="status"></span></div>
+
+      <div class="controls">
+        <div class="ctl">
+          <h4>1. What is connected</h4>
+          <label>Ports <select id="conn"></select></label>
+          <p style="font-size:.8rem;color:var(--quiet);margin:6px 0 0">Change this as you would plug a different standard or device into the cable.</p>
+        </div>
+        <div class="ctl">
+          <h4>2. Calibrate</h4>
+          <div class="std">
+            <button id="c_short">Measure as SHORT</button>
+            <button id="c_open">Measure as OPEN</button>
+            <button id="c_load">Measure as LOAD</button>
+            <button id="c_thru">Measure as THRU</button>
+          </div>
+          <div class="bar"><button id="apply" class="primary">Apply calibration</button><button id="clearcal">Clear</button></div>
+        </div>
+        <div class="ctl">
+          <h4>3. Display</h4>
+          <label>Trace <select id="trace"><option value="s11">S11 (reflection)</option><option value="s21">S21 (transmission)</option></select></label>
+          <label>Format <select id="fmt"><option value="logmag">Log magnitude (dB)</option><option value="phase">Phase (°)</option></select></label>
+          <label>Correction on <input type="checkbox" id="corr" checked></label>
+          <p style="font-size:.8rem;color:var(--quiet);margin:6px 0 0">Click or drag on the plot to move the marker.</p>
+        </div>
+        <div class="ctl">
+          <h4>Setup</h4>
+          <label>Start <input type="text" id="fa" value="100M"></label>
+          <label>Stop <input type="text" id="fb" value="10G"></label>
+          <label><span></span><button id="fset">Set range</button></label>
+          <label>Points <select id="npts"><option>51</option><option selected>201</option><option>401</option></select></label>
+          <label>IF bandwidth <select id="ifbw"><option value="100">100 Hz</option><option value="1000" selected>1 kHz</option><option value="10000">10 kHz</option><option value="100000">100 kHz</option></select></label>
+        </div>
+      </div>
+      <p style="font-size:.85rem;color:var(--quiet)" id="sweeptime"></p>
+      <p style="font-size:.85rem;color:var(--bad)" id="setupnote"></p>
+    </section>
+    <aside>
+      <div class="panel">
+        <h3 style="margin-top:0">Smith chart (S11)</h3>
+        <canvas id="smith" class="light"></canvas>
+        <p style="font-size:.85rem;color:var(--quiet)">The Smith chart plots the reflection as a point: the centre is a perfect 50 Ω match, the far left is a short, and the far right is an open. The distance from the centre is how much reflects.</p>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <h3 style="margin-top:0">Exercises</h3>
+        <div id="questions"></div>
+        <div class="bar"><button id="newvals" class="primary">New devices (new answers)</button></div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="panel howto" style="margin-top:20px">
+    <h2 style="margin-top:0">How a VNA works</h2>
+    <p>Think of a shaker-table frequency-response test, but for electrical signals. Inside the VNA:</p>
+    <ul>
+      <li>A <b>source</b> produces a clean sine wave and sweeps it across the frequency range.</li>
+      <li><b>Directional couplers</b> at each port separate the wave going out (incident) from the wave coming back (reflected).</li>
+      <li><b>Receivers</b> measure the size and phase of each wave. Dividing one by another gives the S-parameters: S11 = reflected ÷ incident at port 1, S21 = arrived at port 2 ÷ incident at port 1.</li>
+      <li>The results are saved as Touchstone files (.s1p, .s2p, .s4p).</li>
+    </ul>
+
+    <h2>Why it must be calibrated</h2>
+    <p>The VNA's couplers leak a little, its ports are not perfect 50 Ω, and the test cables add loss and delay. These are <b>systematic errors</b>: they repeat the same way every time, so they can be measured and removed. A full two-port calibration finds 12 error terms (6 in each direction):</p>
+    <table class="ref">
+      <tr><th>Error term</th><th>Plain meaning</th></tr>
+      <tr><td>Directivity</td><td>Some of the outgoing wave leaks straight into the "reflected" receiver, even with a perfect load connected.</td></tr>
+      <tr><td>Source match</td><td>The test port itself is not exactly 50 Ω, so waves bounce between the port and the device.</td></tr>
+      <tr><td>Reflection tracking</td><td>The loss and delay of the cable, out and back, plus receiver differences.</td></tr>
+      <tr><td>Load match</td><td>Port 2 is not a perfect 50 Ω termination for the wave coming through.</td></tr>
+      <tr><td>Transmission tracking</td><td>The loss and delay on the path from port 1 to port 2.</td></tr>
+      <tr><td>Isolation</td><td>Signal leaking from port 1 to port 2 inside the instrument, not through the device.</td></tr>
+    </table>
+    <p>Calibration measures <b>standards</b> whose behaviour is known exactly (described in the cal kit's definition file), solves for the error terms, and then removes them from every later measurement. The point where the calibration is done is the <b>reference plane</b>: everything before it is removed, everything after it is measured.</p>
+
+    <h2>Calibration methods</h2>
+    <table class="ref">
+      <tr><th>Method</th><th>Standards</th><th>When it is used</th></tr>
+      <tr><td><b>SOLT</b></td><td>Short, Open, Load, Thru</td><td>The most common coaxial calibration. Needs accurately defined standards. Works over a wide frequency range.</td></tr>
+      <tr><td><b>SOLR</b> (unknown thru)</td><td>Short, Open, Load, plus any reciprocal thru</td><td>When the two ports cannot be connected directly, for example different connector types.</td></tr>
+      <tr><td><b>TRL</b></td><td>Thru, Reflect, Line</td><td>Very accurate. Standards are transmission lines, so it suits PCB fixtures and on-wafer work. Each line covers a limited band.</td></tr>
+      <tr><td><b>LRM / LRRM</b></td><td>Line, Reflect, (Reflect,) Match</td><td>Broadband on-wafer calibration. LRRM tolerates small differences in probe placement, so it is popular for probe stations.</td></tr>
+      <tr><td><b>ECal</b> (electronic)</td><td>A module with switched internal standards</td><td>Fast and repeatable: connect once, the VNA does the rest. Fewer handling mistakes.</td></tr>
+    </table>
+
+    <h2>How to take a measurement, step by step</h2>
+    <ol>
+      <li><b>Warm up</b> the VNA (typically 30 to 60 minutes) so it is stable.</li>
+      <li><b>Set up the sweep first</b>: start and stop frequency, number of points, IF bandwidth and power. A calibration is only valid for the settings it was made with.
+        <ul><li>More <b>points</b> show finer detail and give a longer time-domain view, but sweep slower.</li>
+        <li>A narrower <b>IF bandwidth</b> lowers noise but sweeps slower. Try it in the simulator: verify the load at 100 kHz and at 100 Hz.</li></ul></li>
+      <li><b>Prepare the connections</b>: inspect and clean connectors, use phase-stable test cables, and tighten with the right <b>torque wrench</b> (about 0.56 N·m for SMA, about 0.9 N·m for 3.5 mm, 2.92 mm, 2.4 mm and 1.85 mm). Do not bend the cables after calibrating.</li>
+      <li><b>Calibrate at the reference plane</b>: connect each standard in turn and measure it (Short, Open, Load on each port, then the Thru), then apply.</li>
+      <li><b>Verify</b>: re-measure a known item. A load should read very low S11 (better than about −40 dB); a thru should read about 0 dB S21 with a flat line.</li>
+      <li><b>Connect the device</b> and measure. Use markers to read values.</li>
+      <li><b>Save</b> the data as a Touchstone file, with notes on the setup.</li>
+      <li><b>Sanity-check</b> the result: a passive part never shows gain, S21 should equal S12, and S11 should look sensible at low frequency (Rule #9: predict it before you look).</li>
+    </ol>
+
+    <h2>Coaxial connectors</h2>
+    <table class="ref">
+      <tr><th>Connector</th><th>Highest frequency, roughly</th></tr>
+      <tr><td>SMA</td><td>18 GHz (some up to 26.5 GHz)</td></tr>
+      <tr><td>3.5 mm</td><td>26.5 GHz</td></tr>
+      <tr><td>2.92 mm (K)</td><td>40 GHz</td></tr>
+      <tr><td>2.4 mm</td><td>50 GHz</td></tr>
+      <tr><td>1.85 mm (V)</td><td>67 GHz</td></tr>
+      <tr><td>1.0 mm</td><td>110 GHz</td></tr>
+    </table>
+    <p>SMA, 3.5 mm and 2.92 mm can mate with each other; 2.4 mm and 1.85 mm can mate with each other. Mixing others damages them.</p>
+
+    <h2>Types of probes and fixtures</h2>
+    <table class="ref">
+      <tr><th>Type</th><th>What it is</th><th>Used for</th></tr>
+      <tr><td>Coaxial test cables and adapters</td><td>Phase-stable cables ending in precision connectors</td><td>Devices that have connectors: cables, filters, attenuators, antennas</td></tr>
+      <tr><td>Test fixtures</td><td>A board that connects a coaxial cable to a device without connectors</td><td>Chips and parts on boards. The fixture's effect is removed by de-embedding or TRL calibration.</td></tr>
+      <tr><td>On-wafer RF probes</td><td>Tiny precision tips (ground and signal) that touch pads on a chip or wafer, held on a probe station</td><td>Measuring chips and test structures before they are packaged</td></tr>
+      <tr><td>Board-level RF probes</td><td>Handheld or positioner-held probes with a ground and signal tip, often with adjustable spacing</td><td>Probing traces and pads on circuit boards while debugging</td></tr>
+      <tr><td>Differential probes</td><td>Two signal tips plus grounds</td><td>Differential pairs (USB, PCIe, Ethernet)</td></tr>
+      <tr><td>DC needles and bias tees</td><td>Single needles or multi-contact probes for power and bias</td><td>Powering active devices (like amplifiers) while measuring their RF behaviour</td></tr>
+    </table>
+
+    <h3>Probe tip layouts</h3>
+    <table class="ref">
+      <tr><th>Layout</th><th>Tips</th><th>Notes</th></tr>
+      <tr><td><b>GSG</b></td><td>Ground, Signal, Ground</td><td>The standard for high frequencies. The two grounds on either side keep the field tightly controlled, like a coplanar waveguide, so it behaves well into the tens or hundreds of GHz.</td></tr>
+      <tr><td><b>GS / SG</b></td><td>Ground, Signal (or reversed)</td><td>Simpler and fits smaller pad layouts, but less well controlled at high frequency.</td></tr>
+      <tr><td><b>GSSG</b></td><td>Ground, Signal, Signal, Ground</td><td>Differential pairs.</td></tr>
+      <tr><td><b>GSGSG</b></td><td>Two signals, each between grounds</td><td>Two single-ended or one differential signal, with good isolation between them.</td></tr>
+    </table>
+    <p><b>Pitch</b> is the centre-to-centre spacing between tips, in micrometres (µm). It must match the pads you are probing. Common pitches are 100, 150 and 250 µm.</p>
+
+    <h2>FormFactor GSG probes</h2>
+    <p>FormFactor (which took over Cascade Microtech in 2016) is one of the main makers of on-wafer RF probes, probe stations and calibration substrates. Its RF probe families include the <b>|Z| Probe</b>, the <b>Infinity Probe</b> and the <b>ACP</b> (Air Coplanar Probe), each available in GSG and other layouts, in a range of pitches and frequency ratings. Check the datasheet of the exact model for its pitch, frequency range, contact force and overtravel.</p>
+    <h3>Using a GSG probe on a probe station</h3>
+    <ol>
+      <li><b>Mount</b> the probe on its positioner (micromanipulator) and connect it with phase-stable cables, tightened with a torque wrench.</li>
+      <li><b>Planarize</b>: lower the probe onto a contact substrate and check that all three tips (G, S, G) touch at the same time and leave equal marks. If one side touches first, adjust the probe's tilt.</li>
+      <li><b>Set the overtravel</b>: after the first touch, lower a little further, by the amount in the datasheet. The tips slide forward slightly (<b>skate</b>), which scrubs through surface oxide and makes good contact. Too little gives poor contact; too much damages tips and pads.</li>
+      <li><b>Calibrate on an impedance standard substrate (ISS)</b> with the same pitch and layout as the probe. It holds short, open, 50 Ω load and thru standards. Use the same overtravel and placement for every standard. FormFactor's <b>WinCal XE</b> software runs the calibration (for example SOLT, LRM, LRRM or TRL) and checks it. The reference plane is now at the probe tips.</li>
+      <li><b>Verify</b> on a known structure, such as a thru line or an open stub.</li>
+      <li><b>Measure</b> the device's pads. If the pads themselves add unwanted capacitance, remove them with on-wafer open and short "dummy" structures (pad de-embedding).</li>
+    </ol>
+    <div class="note"><b>Care:</b> always lift the probe before moving the wafer or chuck, never drag tips sideways, clean tips only as the maker describes, use ESD protection, and store probes in their case. Probe tips are small, delicate and expensive.</div>
+  </div>
+</main>
+<footer>Simulated VNA with a one-port error model and transmission tracking. A real two-port calibration also corrects load match and isolation (12 terms).</footer>
+<script src="js/common.js"></script>
+<script src="js/vna-sim.js"></script>
+<script src="js/vna-ui.js"></script>
+</body>
+</html>

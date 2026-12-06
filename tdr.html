@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TDR Simulator · RF and Test Engineering Lab</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">RF and Test Engineering Lab</a>
+  <a href="scope.html">Oscilloscope</a>
+  <a href="tdr.html" class="on">TDR</a>
+  <a href="vna.html">VNA</a>
+  <a href="rlc.html">RLC</a>
+</header>
+<main>
+  <h1>TDR simulator</h1>
+  <p class="lead">A time domain reflectometer sends a fast voltage step down a cable or trace and records what bounces back. This simulator calculates every reflection on a real chain of transmission lines. Drag the two cursors on the plot to measure.</p>
+
+  <div class="grid2">
+    <section>
+      <canvas id="plot" class="light"></canvas>
+      <div class="readout" id="curout"></div>
+      <div class="controls">
+        <div class="ctl">
+          <h4>Display</h4>
+          <label>Vertical <select id="unit"><option value="ohm">Impedance (Ω)</option><option value="rho">Reflection coefficient ρ</option><option value="v">Voltage (V)</option></select></label>
+          <label>Horizontal <select id="xaxis"><option value="time">Time</option><option value="dist">Distance</option></select></label>
+          <label>εr for distance <input type="number" id="er" step="0.05" min="1"></label>
+        </div>
+        <div class="ctl">
+          <h4>Step source</h4>
+          <label>Rise time <select id="tr">
+            <option value="1e-11">10 ps</option><option value="2.5e-11">25 ps</option><option value="3.5e-11">35 ps</option>
+            <option value="5e-11">50 ps</option><option value="1e-10">100 ps</option><option value="2e-10">200 ps</option></select></label>
+          <p style="font-size:.8rem;color:var(--quiet);margin:6px 0 0">1 V step from a 50 Ω source, so a matched 50 Ω line sits at 0.5 V.</p>
+        </div>
+        <div class="ctl">
+          <h4>Zoom (time)</h4>
+          <label>From <input type="text" id="z0" placeholder="e.g. 0.5n"></label>
+          <label>To <input type="text" id="z1" placeholder="e.g. 2n"></label>
+          <label><span></span><span><button id="zoom">Zoom</button> <button id="full">Full</button></span></label>
+        </div>
+      </div>
+
+      <div class="panel" id="editor" style="margin-top:12px">
+        <h3 style="margin-top:0">Build your line</h3>
+        <table class="segs" id="segs"></table>
+        <div class="bar">
+          <button id="addseg">+ Segment</button><button id="addvia">+ Via (capacitive)</button><button id="addwire">+ Bond wire (inductive)</button>
+          <label>Load <select id="loadsel"><option value="open">Open</option><option value="0">Short (0 Ω)</option><option value="50">50 Ω (matched / thru)</option><option value="custom">Custom</option></select></label>
+          <input type="text" id="loadr" value="75" style="width:60px"> Ω
+        </div>
+      </div>
+
+      <div class="panel howto" style="margin-top:16px">
+        <h2 style="margin-top:0">How to check and calculate an open, short or thru</h2>
+        <ol>
+          <li><b>Set up.</b> Connect the TDR to the device through a good 50 Ω cable. On a real instrument, calibrate or deskew at the end of the cable, so time zero is where your device starts.</li>
+          <li><b>Find the incident level.</b> Right after the step leaves, the trace sits at the line's impedance: 50 Ω, ρ = 0, or 0.5 V for a 1 V step.</li>
+          <li><b>Find the change.</b> Put cursor A at the start of the line and cursor B in the middle of the step where the trace changes.</li>
+          <li><b>Distance.</b> The step travels out and back, so halve the round trip:
+            <div class="mono" style="margin:4px 0">d = v × Δt ÷ 2,  with v = c ÷ √εr  (c ≈ 30 cm/ns)</div>
+            Coax with εr = 2.25: v = 20 cm/ns. FR-4 circuit board with εr ≈ 4: v = 15 cm/ns.</li>
+          <li><b>Reflection coefficient.</b> Read the voltage after the change: <span class="mono">ρ = V ÷ V<sub>incident</sub> − 1</span>.</li>
+          <li><b>Impedance.</b> <span class="mono">Z = 50 × (1 + ρ) ÷ (1 − ρ)</span>.</li>
+        </ol>
+        <table class="ref">
+          <tr><th>What is at the end</th><th>Trace (1 V step)</th><th>ρ</th><th>Z</th></tr>
+          <tr><td><b>Open</b> (nothing connected, a break)</td><td>Jumps from 0.5 V up to 1.0 V</td><td>+1</td><td>∞</td></tr>
+          <tr><td><b>Short</b> (end tied to ground)</td><td>Drops from 0.5 V to 0 V</td><td>−1</td><td>0 Ω</td></tr>
+          <tr><td><b>Thru</b> into a 50 Ω port, or a 50 Ω load</td><td>Stays flat at 0.5 V: nothing comes back</td><td>0</td><td>50 Ω</td></tr>
+          <tr><td>Load higher than 50 Ω</td><td>Steps up, but less than double</td><td>0 to +1</td><td>&gt; 50 Ω</td></tr>
+          <tr><td>Load lower than 50 Ω</td><td>Steps down, but not to zero</td><td>−1 to 0</td><td>&lt; 50 Ω</td></tr>
+        </table>
+        <p><b>Worked example.</b> On a coax cable (εr = 2.25), the trace jumps to 1.0 V at Δt = 15 ns. It is an <b>open</b> (ρ = +1). Distance = 20 cm/ns × 15 ns ÷ 2 = <b>150 cm</b>.</p>
+        <p><b>About a "thru".</b> In a two-port measurement, a thru connects port 1 straight to port 2. From port 1, the TDR sees the cable and then port 2's 50 Ω input: a flat line, because nothing reflects. The matching measurement at port 2 is called <b>TDT</b> (time domain transmission): the step arrives there after the thru's delay, which tells you its length and loss.</p>
+        <h3>Reading small features</h3>
+        <ul>
+          <li><b>Capacitive</b> (via pad, connector, test pad): a short <b>dip</b>. A capacitor briefly looks like a short to a fast edge.</li>
+          <li><b>Inductive</b> (bond wire, thin neck, gap in the ground under a trace): a short <b>bump</b>. An inductor briefly looks like an open.</li>
+          <li>Only read a level as a line's real impedance where the trace is <b>flat</b>. A peak or dip is a small feature, not a line.</li>
+          <li>The TDR cannot separate two features closer than about half its rise time. A faster edge shows finer detail.</li>
+        </ul>
+      </div>
+    </section>
+
+    <aside>
+      <div class="panel">
+        <div class="tabs" id="tabs">
+          <button data-id="openshort">1. Open/short</button>
+          <button data-id="thru">2. Thru</button>
+          <button data-id="step">3. Bad section</button>
+          <button data-id="lumped">4. Via or wire</button>
+          <button data-id="resolution">5. Resolution</button>
+          <button data-id="sandbox">Sandbox</button>
+        </div>
+        <p id="exintro"></p>
+        <div class="tip">Tip: switch the vertical axis between Ω, ρ and volts. They show the same thing in different units.</div>
+        <div id="questions"></div>
+        <div class="bar"><button id="newvals" class="primary">New mystery device</button></div>
+      </div>
+    </aside>
+  </div>
+</main>
+<footer>Lossless transmission-line model, calculated in your browser.</footer>
+<script src="js/common.js"></script>
+<script src="js/tdr-sim.js"></script>
+<script src="js/tdr-ui.js"></script>
+</body>
+</html>

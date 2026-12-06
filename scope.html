@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual Oscilloscope · RF and Test Engineering Lab</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">RF and Test Engineering Lab</a>
+  <a href="scope.html" class="on">Oscilloscope</a>
+  <a href="tdr.html">TDR</a>
+  <a href="vna.html">VNA</a>
+  <a href="rlc.html">RLC</a>
+</header>
+<main>
+  <h1>Virtual oscilloscope</h1>
+  <p class="lead">A practice scope with real behaviour: triggering, probe settings, bandwidth, sample rate and aliasing, trigger modes, cursors and automatic measurements. Pick an exercise on the right. Each one starts with poor settings on purpose, so you learn to fix them.</p>
+
+  <div class="grid2">
+    <section>
+      <canvas id="screen"></canvas>
+      <div class="bar">
+        <span>Status: <span id="status" class="status"></span></span>
+      </div>
+      <div class="readout" id="readout"></div>
+      <div class="bar">
+        <button id="run">Stop</button>
+        <button id="single">Single</button>
+        <button id="auto">Autoset</button>
+        <button id="messy">Reset settings</button>
+        <button id="cur">Cursors</button>
+        <button id="dec">Decode I2C</button>
+      </div>
+
+      <div class="controls">
+        <div class="ctl">
+          <h4><span class="dot ch1"></span> Channel 1 <input type="checkbox" id="on0"></h4>
+          <label>V/div <select id="vdiv0"></select></label>
+          <label>Offset <input type="range" id="off0" min="-4" max="4" step="0.1"></label>
+          <label><span></span><span id="offv0" class="mono"></span></label>
+          <label>Coupling <select id="cpl0"><option>DC</option><option>AC</option></select></label>
+          <label>Probe <select id="prb0"><option value="1">1X</option><option value="10">10X</option></select></label>
+        </div>
+        <div class="ctl">
+          <h4><span class="dot ch2"></span> Channel 2 <input type="checkbox" id="on1"></h4>
+          <label>V/div <select id="vdiv1"></select></label>
+          <label>Offset <input type="range" id="off1" min="-4" max="4" step="0.1"></label>
+          <label><span></span><span id="offv1" class="mono"></span></label>
+          <label>Coupling <select id="cpl1"><option>DC</option><option>AC</option></select></label>
+          <label>Probe <select id="prb1"><option value="1">1X</option><option value="10">10X</option></select></label>
+        </div>
+        <div class="ctl">
+          <h4>Horizontal</h4>
+          <label>Time/div <select id="tdiv"></select></label>
+          <label>Trigger position <input type="range" id="hpos" min="0" max="10" step="0.1"></label>
+          <label><span></span><span id="hposv" class="mono"></span></label>
+        </div>
+        <div class="ctl">
+          <h4>Trigger</h4>
+          <label>Type <select id="ttype"><option value="edge">Edge</option><option value="i2c">I2C START</option></select></label>
+          <label>Source <select id="tsrc"><option value="0">CH1</option><option value="1">CH2</option></select></label>
+          <label>Slope <select id="tslope"><option value="rise">Rising ↑</option><option value="fall">Falling ↓</option></select></label>
+          <label>Level (V) <input type="text" id="tlevel"></label>
+          <label><span></span><span><button id="tdn">−</button> <button id="tup">+</button> <button id="t50">50%</button></span></label>
+          <label>Mode <select id="tmode"><option value="auto">Auto</option><option value="normal">Normal</option><option value="single">Single</option></select></label>
+        </div>
+        <div class="ctl">
+          <h4>Acquisition and probe</h4>
+          <label>Bandwidth <select id="bw"></select></label>
+          <label>Probe ground <select id="gnd"><option value="short">Short spring</option><option value="long">Long clip lead</option></select></label>
+          <p style="font-size:.8rem;color:var(--quiet);margin:6px 0 0">Memory: 2,500 points. Max sample rate: 5 GSa/s. The probes are real 10X probes.</p>
+        </div>
+        <div class="ctl" id="genpanel">
+          <h4>Function generator (CH1)</h4>
+          <label>Shape <select id="gshape"><option value="sine">Sine</option><option value="square">Square</option><option value="triangle">Triangle</option></select></label>
+          <label>Frequency <input type="text" id="gf" value="1k"></label>
+          <label>Amplitude (V peak) <input type="text" id="gamp" value="1"></label>
+          <label>DC offset (V) <input type="text" id="goff" value="0"></label>
+          <label>Noise (%) <input type="text" id="gnoise" value="1"></label>
+        </div>
+      </div>
+
+      <h3>Measurements</h3>
+      <div class="panel">
+        <table class="meas" id="meas"></table>
+        <div class="readout" id="curout"></div>
+      </div>
+    </section>
+
+    <aside>
+      <div class="panel">
+        <div class="tabs" id="tabs">
+          <button data-id="sine">1. Sine</button>
+          <button data-id="clock">2. Clock</button>
+          <button data-id="pulse">3. Pulse</button>
+          <button data-id="buffer">4. Buffer</button>
+          <button data-id="i2c">5. I2C</button>
+          <button data-id="sandbox">Sandbox</button>
+        </div>
+        <div class="howto" id="howto"></div>
+        <h3>Exercises</h3>
+        <p style="font-size:.85rem;color:var(--quiet)">Type numbers with or without prefixes: 2.2k, 4.7e3, 3.2n and 0.0000000032 all work.</p>
+        <div id="questions"></div>
+        <div class="bar"><button id="newvals" class="primary">New signal (new answers)</button></div>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <h3 style="margin-top:0">Scope words</h3>
+        <ul style="font-size:.9rem;padding-left:1.2em">
+          <li><b>V/div, time/div:</b> how many volts or seconds one grid square is worth. The screen is 8 squares tall and 10 wide.</li>
+          <li><b>Trigger:</b> the rule that says when to start a capture, so repeated captures line up.</li>
+          <li><b>Auto / Normal / Single:</b> Auto draws even without a trigger. Normal only draws when triggered. Single captures once and stops.</li>
+          <li><b>Bandwidth:</b> the highest frequency the scope shows correctly. Scope rise time ≈ 0.35 ÷ bandwidth.</li>
+          <li><b>10X probe:</b> divides the signal by 10 and loads the circuit less. Tell the scope, so it multiplies back.</li>
+          <li><b>Coupling:</b> DC shows everything; AC removes the steady (average) part.</li>
+        </ul>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <h3 style="margin-top:0">Types of oscilloscope probes</h3>
+        <table class="ref">
+          <tr><th>Probe</th><th>Use it for</th></tr>
+          <tr><td>Passive 10X</td><td>Everyday probing up to a few hundred MHz. Cheap and tough. Keep the ground short.</td></tr>
+          <tr><td>Passive 1X</td><td>Very small, slow signals. Low bandwidth and loads the circuit more.</td></tr>
+          <tr><td>Active (single-ended)</td><td>Fast signals (GHz). Very low loading. Needs power from the scope; easily damaged by too much voltage.</td></tr>
+          <tr><td>Differential</td><td>Differential pairs (USB, PCIe, CAN) and signals that are not referenced to ground.</td></tr>
+          <tr><td>Current probe</td><td>Clamps around a wire to measure current without breaking the circuit.</td></tr>
+          <tr><td>High-voltage</td><td>Mains and power electronics. Safety rated.</td></tr>
+          <tr><td>Coax into 50 Ω input</td><td>Signals from 50 Ω equipment, such as a signal generator or RF source.</td></tr>
+        </table>
+      </div>
+    </aside>
+  </div>
+</main>
+<footer>Self-contained practice tool. All signals are simulated in your browser.</footer>
+<script src="js/common.js"></script>
+<script src="js/scope-sim.js"></script>
+<script src="js/scope-ui.js"></script>
+</body>
+</html>
