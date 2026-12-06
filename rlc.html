@@ -19,10 +19,64 @@
   <p class="lead">A series RLC circuit follows the same equation as a mass-spring-damper: the inductor is the mass, the capacitor is the spring, and the resistor is the damper. Move the sliders and watch resonance, Q and ringing change, exactly as they would for a vibrating system.</p>
   <div class="grid2">
     <section>
+      <div class="panel" style="margin-bottom:14px">
+        <h3 style="margin-top:0">The circuit</h3>
+        <svg id="schem" viewBox="0 0 740 230" style="width:100%;height:auto;display:block" font-family="system-ui, sans-serif">
+          <g fill="none" stroke="#1f1f1d" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+            <!-- wires -->
+            <path d="M70 92 V40 H150 M250 40 H300 M400 40 H560 V98 M560 124 V200 H70 V148"/>
+            <!-- resistor -->
+            <path d="M150 40 l8 -12 l16 24 l16 -24 l16 24 l16 -24 l16 24 l12 -12" stroke="#2b6fd6"/>
+            <!-- inductor -->
+            <path d="M300 40 a12.5 12.5 0 0 1 25 0 a12.5 12.5 0 0 1 25 0 a12.5 12.5 0 0 1 25 0 a12.5 12.5 0 0 1 25 0" stroke="#c2185b"/>
+            <!-- capacitor -->
+            <path d="M536 98 H584 M536 124 H584" stroke="#1d7a3a" stroke-width="3.2"/>
+            <!-- source -->
+            <circle cx="70" cy="120" r="28"/>
+            <path id="srcAC" d="M52 120 q9 -18 18 0 t18 0"/>
+          </g>
+          <g id="srcDC" font-size="22" text-anchor="middle" fill="#1f1f1d" style="display:none"><text x="70" y="113">+</text><text x="70" y="140">−</text></g>
+          <polygon id="iArrow" points="330,194 316,200 330,206" fill="#e65100"/>
+          <g font-size="13" fill="#1f1f1d">
+            <text x="108" y="125" id="srcLbl">1 V AC</text>
+            <text x="200" y="78" text-anchor="middle" font-weight="600" fill="#2b6fd6">R · damper</text>
+            <text x="200" y="96" text-anchor="middle" id="zR" class="mono"></text>
+            <text x="350" y="78" text-anchor="middle" font-weight="600" fill="#c2185b">L · mass</text>
+            <text x="350" y="96" text-anchor="middle" id="zL"></text>
+            <text x="596" y="106" font-weight="600" fill="#1d7a3a">C · spring</text>
+            <text x="596" y="124" id="zC"></text>
+            <text x="330" y="222" text-anchor="middle" id="iLbl" fill="#e65100"></text>
+          </g>
+        </svg>
+        <p style="font-size:.85rem;color:var(--quiet);margin:6px 0 0">The same current flows through all three parts in turn (they are in series). The labels show each part's opposition to current (its impedance) for the source chosen in "DC vs AC" below.</p>
+      </div>
       <h3>Frequency response: current for a 1 V sine at each frequency</h3>
       <canvas id="freq" class="light"></canvas>
       <h3>Step response: capacitor voltage after a 1 V step</h3>
       <canvas id="step" class="light"></canvas>
+
+      <div class="panel howto" style="margin-top:16px">
+        <h2 style="margin-top:0">DC vs AC: how each part behaves</h2>
+        <div class="bar">
+          <label>Source <select id="srcMode"><option value="dc">DC (steady push)</option><option value="ac" selected>AC (sine wave)</option></select></label>
+          <label id="fWrap">Frequency <input type="range" id="fk" min="-2" max="2" step="0.01" value="-0.5" style="width:220px"></label>
+          <span class="mono" id="fVal"></span>
+          <button id="fRes">Go to resonance</button>
+        </div>
+        <table class="ref" id="acTable"></table>
+        <h3>Opposition to current (impedance) against frequency</h3>
+        <canvas id="zplot" class="light"></canvas>
+        <h3>Voltages over time</h3>
+        <canvas id="wave" class="light"></canvas>
+        <p id="acNote" style="font-size:.9rem"></p>
+        <table class="ref">
+          <tr><th>Part</th><th>DC (0 Hz), after it settles</th><th>Low-frequency AC</th><th>High-frequency AC</th><th>Mechanical twin</th></tr>
+          <tr><td><b>R</b> resistor</td><td>Resists: V = I × R</td><td>Same R</td><td>Same R</td><td>Damper: resists speed the same at any frequency</td></tr>
+          <tr><td><b>L</b> inductor</td><td><b>Plain wire</b> (0 Ω)</td><td>Small opposition</td><td><b>Blocks</b> (X<sub>L</sub> = 2πfL grows)</td><td>Mass: easy to push slowly, hard to shake fast</td></tr>
+          <tr><td><b>C</b> capacitor</td><td><b>Open gap</b> (no current flows)</td><td><b>Blocks</b> (X<sub>C</sub> = 1 ÷ 2πfC is large)</td><td>Passes easily</td><td>Spring: a steady push just stretches it and holds; fast shaking passes through</td></tr>
+          <tr><td><b>Series RLC</b></td><td>No current; the capacitor charges to the full source voltage</td><td>Little current (C blocks)</td><td>Little current (L blocks)</td><td>At f₀ the mass and spring cancel and only the damper limits the motion</td></tr>
+        </table>
+      </div>
     </section>
     <aside>
       <div class="panel">
@@ -128,6 +182,86 @@
     sx.strokeStyle = '#c2185b'; sx.lineWidth = 2; sx.beginPath();
     ys.forEach((v, i) => { const x = ML + i / 800 * (W - ML - MR), y = MT + (1 - Math.max(0, Math.min(2, v)) / 2) * (H - MT - MB); i ? sx.lineTo(x, y) : sx.moveTo(x, y); });
     sx.stroke();
+    drawAC();
+  }
+
+  // ---------- DC vs AC ----------
+  const ac = { mode: 'ac', k: -0.5 };   // k = log10(f / f0)
+  const zx = size($('zplot'), 900, 300), wx = size($('wave'), 900, 300);
+  $('srcMode').onchange = e => { ac.mode = e.target.value; drawAC(); };
+  $('fk').oninput = e => { ac.k = +e.target.value; drawAC(); };
+  $('fRes').onclick = () => { ac.k = 0; $('fk').value = 0; ac.mode = 'ac'; $('srcMode').value = 'ac'; drawAC(); };
+  const ohm = v => !isFinite(v) ? '∞ Ω' : fmt(v, 'Ω', 3);
+
+  function drawAC() {
+    const { R, L, C } = st, dc = ac.mode === 'dc';
+    const f0 = 1 / (2 * Math.PI * Math.sqrt(L * C)), f = f0 * Math.pow(10, ac.k), w = 2 * Math.PI * f;
+    const XL = dc ? 0 : w * L, XC = dc ? Infinity : 1 / (w * C);
+    const X = XL - XC, Zm = dc ? Infinity : Math.hypot(R, X);
+    const I = dc ? 0 : 1 / Zm;                       // amplitude, 1 V source
+    const ph = dc ? 0 : -Math.atan2(X, R);           // current phase vs source
+    $('fWrap').style.opacity = dc ? 0.4 : 1; $('fk').disabled = dc;
+    $('fVal').textContent = dc ? 'f = 0 Hz' : `f = ${fmt(f, 'Hz', 3)} (${f > f0 * 1.02 ? 'above' : f < f0 / 1.02 ? 'below' : 'at'} resonance, f₀ = ${fmt(f0, 'Hz', 3)})`;
+
+    // schematic labels
+    $('srcAC').style.display = dc ? 'none' : ''; $('srcDC').style.display = dc ? '' : 'none';
+    $('srcLbl').textContent = dc ? '1 V DC' : '1 V AC';
+    $('zR').textContent = ohm(R);
+    $('zL').textContent = dc ? '0 Ω: just a wire' : 'X_L = ' + ohm(XL);
+    $('zC').textContent = dc ? '∞: an open gap' : 'X_C = ' + ohm(XC);
+    $('iLbl').textContent = dc ? 'current = 0 once settled (the gap blocks it)' : `current = ${fmt(I, 'A', 3)} peak`;
+    $('iArrow').style.opacity = dc ? 0.2 : 1;
+
+    const vR = I * R, vL = I * XL, vC = dc ? 1 : I * XC;
+    $('acTable').innerHTML = `<tr><th>Part</th><th>Opposition</th><th>Voltage across it (peak)</th><th>Acts like</th></tr>
+      <tr><td><b>R</b></td><td>${ohm(R)}</td><td>${fmt(vR, 'V', 3)}</td><td>a resistor, the same at any frequency</td></tr>
+      <tr><td><b>L</b></td><td>${dc ? '0 Ω' : ohm(XL)}</td><td>${fmt(vL, 'V', 3)}</td><td>${dc ? 'a plain wire' : XL > 10 * R && XL > XC ? 'a block (high frequency)' : 'a small opposition'}</td></tr>
+      <tr><td><b>C</b></td><td>${dc ? '∞' : ohm(XC)}</td><td>${fmt(vC, 'V', 3)}</td><td>${dc ? 'an open gap: it charges to 1 V and holds' : XC > 10 * R && XC > XL ? 'a block (low frequency)' : 'a small opposition'}</td></tr>
+      <tr><td><b>Total</b></td><td>${dc ? '∞' : ohm(Zm)}</td><td>source 1 V</td><td>${dc ? 'no current flows' : Math.abs(ac.k) < 0.02 ? 'L and C cancel: only R is left, the current is largest' : XL > XC ? 'mostly inductive (current lags)' : 'mostly capacitive (current leads)'}</td></tr>`;
+
+    // impedance plot, log-log
+    const W2 = 900, H2 = 300, ml = 70, mr = 16, mt = 16, mb = 40;
+    const fa = f0 / 100, fb = f0 * 100;
+    const curves = [['R', () => R, '#2b6fd6'], ['L', x => 2 * Math.PI * x * L, '#c2185b'], ['C', x => 1 / (2 * Math.PI * x * C), '#1d7a3a'], ['Total', x => Math.hypot(R, 2 * Math.PI * x * L - 1 / (2 * Math.PI * x * C)), '#1f1f1d']];
+    let lo = Infinity, hi = -Infinity;
+    for (const [, fn] of curves) for (const x of [fa, f0, fb]) { const v = fn(x); lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    const ya = Math.floor(Math.log10(lo)), yb = Math.ceil(Math.log10(hi));
+    const X2 = x => ml + (Math.log10(x) - Math.log10(fa)) / 4 * (W2 - ml - mr);
+    const Y2 = v => mt + (1 - (Math.log10(v) - ya) / (yb - ya)) * (H2 - mt - mb);
+    zx.fillStyle = '#fff'; zx.fillRect(0, 0, W2, H2);
+    zx.font = '12px system-ui, sans-serif'; zx.strokeStyle = '#e6e3da'; zx.fillStyle = '#5f5e5a';
+    for (let e = ya; e <= yb; e++) { zx.beginPath(); zx.moveTo(ml, Y2(10 ** e)); zx.lineTo(W2 - mr, Y2(10 ** e)); zx.stroke(); zx.textAlign = 'right'; zx.fillText(fmt(10 ** e, 'Ω', 2), ml - 6, Y2(10 ** e) + 4); }
+    for (let i = 0; i <= 4; i++) { const x = fa * 10 ** i; zx.beginPath(); zx.moveTo(X2(x), mt); zx.lineTo(X2(x), H2 - mb); zx.stroke(); zx.textAlign = 'center'; zx.fillText(fmt(x, 'Hz', 2), X2(x), H2 - mb + 16); }
+    zx.fillText('Frequency (log scale). DC, 0 Hz, is far off the left edge.', (ml + W2 - mr) / 2, H2 - 6);
+    curves.forEach(([name, fn, col], ci) => {
+      zx.strokeStyle = col; zx.lineWidth = name === 'Total' ? 2.5 : 1.8; zx.setLineDash(name === 'Total' ? [6, 4] : []); zx.beginPath();
+      for (let i = 0; i <= 300; i++) { const x = fa * 10 ** (4 * i / 300); const y = Y2(Math.min(10 ** yb, Math.max(10 ** ya, fn(x)))); i ? zx.lineTo(X2(x), y) : zx.moveTo(X2(x), y); }
+      zx.stroke(); zx.setLineDash([]);
+      zx.fillStyle = col; zx.textAlign = 'left'; zx.fillText(name === 'Total' ? 'Total |Z| (series)' : name === 'R' ? 'R' : name === 'L' ? 'L: X = 2πfL' : 'C: X = 1/(2πfC)', ml + 10 + ci * 150, mt + 14);
+    });
+    if (dc) { zx.fillStyle = '#b3261e'; zx.textAlign = 'left'; zx.fillText('← DC is here, far to the left: L → 0 Ω, C → ∞', ml + 6, H2 - mb - 10); }
+    else { zx.strokeStyle = '#e65100'; zx.lineWidth = 1.5; zx.beginPath(); zx.moveTo(X2(f), mt); zx.lineTo(X2(f), H2 - mb); zx.stroke(); zx.fillStyle = '#e65100'; zx.textAlign = 'left'; zx.fillText('your frequency', X2(f) + 4, H2 - mb - 8); }
+
+    // waveforms
+    const mlw = 60;
+    const vmax = Math.max(1, vR, vL, vC) * 1.15;
+    const Xw = t => mlw + t * (W2 - mlw - mr), Yw = v => mt + (1 - (v + vmax) / (2 * vmax)) * (H2 - mt - mb);
+    wx.fillStyle = '#fff'; wx.fillRect(0, 0, W2, H2);
+    wx.font = '12px system-ui, sans-serif'; wx.strokeStyle = '#e6e3da'; wx.fillStyle = '#5f5e5a';
+    for (let i = -4; i <= 4; i++) { const v = vmax * i / 4; wx.beginPath(); wx.moveTo(mlw, Yw(v)); wx.lineTo(W2 - mr, Yw(v)); wx.stroke(); wx.textAlign = 'right'; wx.fillText(v.toFixed(2) + ' V', mlw - 6, Yw(v) + 4); }
+    wx.textAlign = 'center'; wx.fillText(dc ? 'Time, long after switching on (nothing changes any more)' : 'Time: two full cycles of the source', (mlw + W2 - mr) / 2, H2 - 8);
+    const sigs = dc
+      ? [['Source', () => 1, '#8a877d'], ['V across R', () => 0, '#2b6fd6'], ['V across L', () => 0, '#c2185b'], ['V across C', () => 1, '#1d7a3a']]
+      : [['Source', t => Math.cos(t), '#8a877d'], ['V across R', t => vR * Math.cos(t + ph), '#2b6fd6'], ['V across L', t => vL * Math.cos(t + ph + Math.PI / 2), '#c2185b'], ['V across C', t => vC * Math.cos(t + ph - Math.PI / 2), '#1d7a3a']];
+    sigs.forEach(([name, fn, col], si) => {
+      wx.strokeStyle = col; wx.lineWidth = name === 'Source' ? 3 : 2; wx.setLineDash(name === 'Source' ? [7, 5] : []); wx.beginPath();
+      for (let i = 0; i <= 400; i++) { const u = i / 400, y = Yw(fn(u * 4 * Math.PI) + (dc ? (si - 1.5) * vmax * 0.01 : 0)); i ? wx.lineTo(Xw(u), y) : wx.moveTo(Xw(u), y); }
+      wx.stroke(); wx.setLineDash([]);
+      wx.fillStyle = col; wx.textAlign = 'left'; wx.fillText(name, mlw + 10 + si * 130, mt + 14);
+    });
+    $('acNote').innerHTML = dc
+      ? 'With a steady DC source, current flows only briefly while the capacitor charges (that is the step response above). Once settled, no current flows, so R and L have no voltage across them and the capacitor holds the full 1 V. <b>Mechanical twin:</b> push a mass on a spring with a constant force: it moves, settles, and the spring holds the force with nothing moving.'
+      : `The voltages across L and C always point opposite ways (half a cycle apart), so they partly cancel. ${Math.abs(ac.k) < 0.05 ? `At resonance they cancel completely, and each can be much bigger than the source: here ${fmt(vL, 'V', 3)}, about Q times the source.` : 'Move to resonance to see them cancel completely.'} The voltage across R is in step with the current.`;
   }
 
   // exercises

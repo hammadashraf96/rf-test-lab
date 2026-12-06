@@ -54,6 +54,18 @@
         </div>
       </div>
 
+      <div class="panel" style="margin-top:16px">
+        <h2 style="margin-top:0">How a TDR works: watch the step travel</h2>
+        <div class="bar">
+          <label>Load at the end <select id="animLoad"></select></label>
+          <button id="animPlay">Pause</button><button id="animRestart">Restart</button>
+          <label>Speed <select id="animSpeed"><option value="0.5">Slow</option><option value="1" selected>Normal</option><option value="2">Fast</option></select></label>
+          <span class="mono" id="animT"></span>
+        </div>
+        <canvas id="anim" class="light"></canvas>
+        <p id="animMsg" style="min-height:3em"></p>
+      </div>
+
       <div class="panel howto" style="margin-top:16px">
         <h2 style="margin-top:0">How to check and calculate an open, short or thru</h2>
         <ol>
@@ -108,5 +120,6 @@
 <script src="js/common.js"></script>
 <script src="js/tdr-sim.js"></script>
 <script src="js/tdr-ui.js"></script>
+<script src="js/tdr-anim.js"></script>
 </body>
 </html>
