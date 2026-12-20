@@ -28,6 +28,10 @@ python3 -m http.server 8000
 
 The simulation code is plain JavaScript and can be tested in Node.
 
+## Site design
+
+The pages use a theme adapted from Blueprint in [Hallmark](https://github.com/Nutlope/hallmark) (MIT) and a token scale after [Astryx](https://github.com/meta/astryx) (MIT). The line drawing is [Hairline](https://github.com/lucasmarkes/hairline) (MIT, license in `vendor/`). `pick.js` turns a `data-pick` block into buttons that open one item at a time. Fonts are self-hosted (SIL Open Font License).
+
 ## Licence
 
 MIT
