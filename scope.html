@@ -3,25 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Virtual Oscilloscope · RF and Test Engineering Lab</title>
-<link rel="stylesheet" href="css/style.css">
+<title>Virtual Oscilloscope | RF Test Lab</title>
+<meta name="description" content="A practice oscilloscope with triggering, probes, bandwidth and aliasing, and five exercises.">
+<meta name="theme-color" content="#133a6b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23133a6b'/%3E%3Cpath d='M3 16h6l3-9 6 18 4-9h7' fill='none' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/chakra.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=2">
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="index.html">RF and Test Engineering Lab</a>
-  <a href="terms.html">Understanding terms</a>
-  <a href="scope.html" class="on">Oscilloscope</a>
-  <a href="tdr.html">TDR</a>
-  <a href="vna.html">VNA</a>
-  <a href="rlc.html">RLC</a>
-</header>
-<main>
-  <h1>Virtual oscilloscope</h1>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="container">
+  <a class="brand" href="index.html">RF Test Lab</a>
+  <nav aria-label="Pages"><a href="terms.html">Terms</a><a href="rlc.html">RLC</a><a href="scope.html" class="on" aria-current="page">Oscilloscope</a><a href="tdr.html">TDR</a><a href="vna.html">VNA</a></nav>
+</div></header>
+<main id="main" class="page container">
+  <h1 class="title">Virtual oscilloscope</h1>
   <p class="lead">A practice scope with real behaviour: triggering, probe settings, bandwidth, sample rate and aliasing, trigger modes, cursors and automatic measurements. Pick an exercise on the right. Each one starts with poor settings on purpose, so you learn to fix them.</p>
 
   <div class="grid2">
     <section>
-      <canvas id="screen"></canvas>
+      <canvas id="screen" role="img" aria-label="Oscilloscope screen"></canvas>
       <div class="bar">
         <span>Status: <span id="status" class="status"></span></span>
       </div>
@@ -35,6 +36,8 @@
         <button id="dec">Decode I2C</button>
       </div>
 
+<div class="knobs" data-pick="Scope controls">
+<div data-name="Controls">
       <div class="controls">
         <div class="ctl">
           <h4><span class="dot ch1"></span> Channel 1 <input type="checkbox" id="on0"></h4>
@@ -82,17 +85,19 @@
           <label>Noise (%) <input type="text" id="gnoise" value="1"></label>
         </div>
       </div>
-
-      <h3>Measurements</h3>
-      <div class="panel">
+</div>
+<div data-name="Measurements">
+      <div class="panel scroll">
         <table class="meas" id="meas"></table>
         <div class="readout" id="curout"></div>
       </div>
+</div>
+</div>
     </section>
 
     <aside>
-      <div class="panel">
-        <div class="tabs" id="tabs">
+<div class="exercise">
+<div class="tabs" id="tabs">
           <button data-id="sine">1. Sine</button>
           <button data-id="clock">2. Clock</button>
           <button data-id="pulse">3. Pulse</button>
@@ -100,15 +105,17 @@
           <button data-id="i2c">5. I2C</button>
           <button data-id="sandbox">Sandbox</button>
         </div>
-        <div class="howto" id="howto"></div>
-        <h3>Exercises</h3>
-        <p style="font-size:.85rem;color:var(--quiet)">Type numbers with or without prefixes: 2.2k, 4.7e3, 3.2n and 0.0000000032 all work.</p>
+<div data-pick="Exercise help">
+<div class="panel howto" data-name="How to">
+<div class="howto" id="howto"></div>
+</div>
+<div class="panel howto" data-name="Questions">
+<p style="font-size:.85rem;color:var(--quiet)">Type numbers with or without prefixes: 2.2k, 4.7e3, 3.2n and 0.0000000032 all work.</p>
         <div id="questions"></div>
         <div class="bar"><button id="newvals" class="primary">New signal (new answers)</button></div>
-      </div>
-      <div class="panel" style="margin-top:14px">
-        <h3 style="margin-top:0">Scope words</h3>
-        <ul style="font-size:.9rem;padding-left:1.2em">
+</div>
+<div class="panel howto" data-name="Scope words">
+<ul>
           <li><b>V/div, time/div:</b> how many volts or seconds one grid square is worth. The screen is 8 squares tall and 10 wide.</li>
           <li><b>Trigger:</b> the rule that says when to start a capture, so repeated captures line up.</li>
           <li><b>Auto / Normal / Single:</b> Auto draws even without a trigger. Normal only draws when triggered. Single captures once and stops.</li>
@@ -116,10 +123,9 @@
           <li><b>10X probe:</b> divides the signal by 10 and loads the circuit less. Tell the scope, so it multiplies back.</li>
           <li><b>Coupling:</b> DC shows everything; AC removes the steady (average) part.</li>
         </ul>
-      </div>
-      <div class="panel" style="margin-top:14px">
-        <h3 style="margin-top:0">Types of oscilloscope probes</h3>
-        <table class="ref">
+</div>
+<div class="panel howto" data-name="Probe types">
+<div class="scroll"><table class="ref">
           <tr><th>Probe</th><th>Use it for</th></tr>
           <tr><td>Passive 10X</td><td>Everyday probing up to a few hundred MHz. Cheap and tough. Keep the ground short.</td></tr>
           <tr><td>Passive 1X</td><td>Very small, slow signals. Low bandwidth and loads the circuit more.</td></tr>
@@ -128,14 +134,18 @@
           <tr><td>Current probe</td><td>Clamps around a wire to measure current without breaking the circuit.</td></tr>
           <tr><td>High-voltage</td><td>Mains and power electronics. Safety rated.</td></tr>
           <tr><td>Coax into 50 Ω input</td><td>Signals from 50 Ω equipment, such as a signal generator or RF source.</td></tr>
-        </table>
-      </div>
+        </table></div>
+</div>
+</div>
+</div>
     </aside>
   </div>
 </main>
-<footer>Self-contained practice tool. All signals are simulated in your browser.</footer>
+<footer><div class="container"><p>Self-contained practice tool. All signals are simulated in your browser.</p><p>Line drawing by <a href="https://github.com/lucasmarkes/hairline">Hairline</a>. <a href="https://github.com/hammadashraf96/rf-test-lab">Code</a>. <a href="https://hammadashraf96.github.io/">Hammad Ashraf</a></p></div></footer>
 <script src="js/common.js"></script>
 <script src="js/scope-sim.js"></script>
 <script src="js/scope-ui.js"></script>
+<script src="pick.js?v=1"></script>
+<script src="js/lab.js?v=1"></script>
 </body>
 </html>
