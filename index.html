@@ -38,12 +38,12 @@
     <div class="tip">Follow Rule #9 from Eric Bogatin's S-parameter course: before every measurement, say out loud what you expect to see. If the result is different, either your setup or your intuition is wrong, and finding out which is how you learn.</div>
   </section>
 </main>
-<footer><div class="container"><p>Open source practice tool for students and new engineers.</p><p>Line drawing by <a href="https://github.com/lucasmarkes/hairline">Hairline</a>. <a href="https://github.com/hammadashraf96/rf-test-lab">Code</a>. <a href="https://hammadashraf96.github.io/">Hammad Ashraf</a></p></div></footer>
+<footer><div class="container"><p>Open source practice tool for students and new engineers.</p><p>Line drawings: our own, drawn on the <a href="https://github.com/lucasmarkes/hairline">Hairline</a> engine. <a href="https://github.com/hammadashraf96/rf-test-lab">Code</a>. <a href="https://hammadashraf96.github.io/">Hammad Ashraf</a></p></div></footer>
 <script src="pick.js?v=1"></script>
 <script src="js/lab.js?v=1"></script>
 <script type="module">
   const el = document.getElementById("patch");
-  try { (await import("./vendor/hairline-patch.js")).patch(el, { theme: "dark", label: "A patch panel with cables. Move the pointer over it to pick a cable." }); }
+  try { (await import("./vendor/drawings-labs.js?v=1")).labbench(el, { theme: "dark", label: "A lab bench with one instrument per lab. Point at one to light its screen." }); }
   catch { el.remove(); }
 </script>
 </body>
