@@ -30,8 +30,12 @@ The simulation code is plain JavaScript and can be tested in Node.
 
 ## Site design
 
-The pages use a theme adapted from Blueprint in [Hallmark](https://github.com/Nutlope/hallmark) (MIT) and a token scale after [Astryx](https://github.com/meta/astryx) (MIT). The line drawing is [Hairline](https://github.com/lucasmarkes/hairline) (MIT, license in `vendor/`). `pick.js` turns a `data-pick` block into buttons that open one item at a time. Fonts are self-hosted (SIL Open Font License).
+The pages use a theme adapted from Blueprint in [Hallmark](https://github.com/Nutlope/hallmark) (MIT) and a token scale after [Astryx](https://github.com/meta/astryx) (MIT). The line drawing is this site's own, drawn on the engine of [Hairline](https://github.com/lucasmarkes/hairline) (MIT, license in `vendor/`); see Drawings below. `pick.js` turns a `data-pick` block into buttons that open one item at a time. Fonts are self-hosted (SIL Open Font License).
 
 ## Licence
 
 MIT
+
+## Drawings
+
+The line drawings in `vendor/drawings-labs.js` were made for this site. They are not covered by this repository's license: (c) 2026 Hammad Ashraf, all rights reserved. They are drawn on the core of [Hairline](https://github.com/lucasmarkes/hairline) by Lucas Marques, which is MIT licensed (see `vendor/hairline.LICENSE`).
