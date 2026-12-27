@@ -26,7 +26,7 @@ python3 -m http.server 8000
 - **TDR** (`js/tdr-sim.js`): a lossless transmission-line model that steps forward and backward waves through a chain of line segments, scattering at every impedance change, then applies the step's rise time with a Gaussian filter.
 - **VNA** (`js/vna-sim.js`): a one-port three-term error model (directivity, source match, reflection tracking) plus transmission tracking, solved from short, open, load and thru measurements. Devices are built from ABCD matrices.
 
-The simulation code is plain JavaScript and can be tested in Node.
+The simulation code is plain JavaScript and is tested in Node: `node --test` runs `test/sim.test.js` (no install needed, Node 18 or later), and GitHub Actions runs it on every push.
 
 ## Site design
 
