@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hammadashraf96.github.io/rf-test-lab/sitemap.xml
