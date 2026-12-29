@@ -26,16 +26,16 @@ python3 -m http.server 8000
 - **TDR** (`js/tdr-sim.js`): a lossless transmission-line model that steps forward and backward waves through a chain of line segments, scattering at every impedance change, then applies the step's rise time with a Gaussian filter.
 - **VNA** (`js/vna-sim.js`): a one-port three-term error model (directivity, source match, reflection tracking) plus transmission tracking, solved from short, open, load and thru measurements. Devices are built from ABCD matrices.
 
-The simulation code is plain JavaScript and is tested in Node: `node --test` runs `test/sim.test.js` (no install needed, Node 18 or later), and GitHub Actions runs it on every push.
+- **Front page line** (`js/line.js`): a board trace whose width sets its impedance (Hammerstad's formulas, 1.6 mm board, dielectric constant 4.3). A pulse is stepped through it cell by cell and splits wherever the impedance changes.
+
+The simulation code is plain JavaScript and is tested in Node: `node --test` runs the files in `test/` (no install needed, Node 18 or later), and GitHub Actions runs them on every push.
 
 ## Site design
 
-The pages use a theme adapted from Blueprint in [Hallmark](https://github.com/Nutlope/hallmark) (MIT) and a token scale after [Astryx](https://github.com/meta/astryx) (MIT). The line drawing is this site's own, drawn on the engine of [Hairline](https://github.com/lucasmarkes/hairline) (MIT, license in `vendor/`); see Drawings below. `pick.js` turns a `data-pick` block into buttons that open one item at a time. Fonts are self-hosted (SIL Open Font License).
+The site is a circuit board: gold is what you can press, white print is what you read, and dark glass is a screen. The drawings, animations, knobs, tabs and formula lettering are this site's own code. `js/knob.js` puts a trimmer you can turn over an ordinary list or slider, `js/tabs.js` shows one part at a time, and `js/formula.js` writes formulas as real text.
+
+It uses two fonts, both under the SIL Open Font License (texts in `fonts/`): [Sono](https://fonts.google.com/specimen/Sono), and [M PLUS Rounded 1c](https://fonts.google.com/specimen/M+PLUS+Rounded+1c) for Greek letters and Ω.
 
 ## Licence
 
-MIT
-
-## Drawings
-
-The line drawings in `vendor/drawings-labs.js` were made for this site. They are not covered by this repository's license: (c) 2026 Hammad Ashraf, all rights reserved. They are drawn on the core of [Hairline](https://github.com/lucasmarkes/hairline) by Lucas Marques, which is MIT licensed (see `vendor/hairline.LICENSE`).
+© 2026 Hammad Ashraf. All rights reserved. Use is by permission only: see [LICENSE](LICENSE), and [ask here](https://hammadashraf96.github.io/#contact). Copies released earlier under the MIT License stay under it.

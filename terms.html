@@ -15,42 +15,42 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#133a6b">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23133a6b'/%3E%3Cpath d='M3 16h6l3-9 6 18 4-9h7' fill='none' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E">
-<link rel="preload" href="fonts/chakra.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=2">
-  <link rel="stylesheet" href="css/motion.css?v=1" />
+<meta name="theme-color" content="#2b1150">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%233b1a68' d='M0 0h40v40H0z'/%3E%3Cpath fill='%23f2b632' d='M0 14h13v4h10V5h8v9h9v12h-9v9h-8V22H13v4H0z'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/sono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="container">
-  <a class="brand" href="index.html">RF Test Lab</a>
-  <nav aria-label="Pages"><a href="terms.html" class="on" aria-current="page">Terms</a><a href="rlc.html">RLC</a><a href="scope.html">Oscilloscope</a><a href="tdr.html">TDR</a><a href="vna.html">VNA</a></nav>
+  <a class="brand" href="index.html"><svg viewBox="0 0 40 30" width="44" height="33" aria-hidden="true"><path fill="#f2b632" d="M0 10h13v3h10V2h8v8h9v10h-9v8h-8V17H13v3H0z"/><path fill="#ffe59a" d="M0 10h13v2H0zm23-8h8v2h-8zm8 8h9v2h-9z"/></svg>RF Test Lab</a>
+  <nav aria-label="Pages"><a href="terms.html" aria-current="page">Terms</a><a href="rlc.html">RLC</a><a href="scope.html">Scope</a><a href="tdr.html">TDR</a><a href="vna.html">VNA</a></nav>
 </div></header>
 <main id="main" class="page container">
   <h1 class="title">Understanding terms: every idea as water in a pipe</h1>
-  <p class="lead">Pick a term. Each one has a live water simulation: pressure is voltage, flow is current, and pipes, valves, wheels and membranes stand in for the parts. Change the controls and watch what happens.</p>
+  <p class="lead">Pick a term. Pressure is voltage and flow is current. Change the controls and watch what happens.</p>
   <div class="tlayout">
-    <nav class="panel tlist" id="tlist"></nav>
+    <nav class="panel tlist" id="tlist" aria-label="Terms"></nav>
+    <label class="tpick">Term <select id="tpick"></select></label>
     <section class="panel">
-      <h2 id="tname" style="margin-top:0"></h2>
+      <h2 id="tname"></h2>
       <p class="tdef" id="tdef"></p>
-      <canvas id="cvLoop" role="img" aria-label="Water loop simulation" class="light"></canvas>
-      <canvas id="cvLine" role="img" aria-label="Wave travelling along a line" class="light"></canvas>
-      <canvas id="cvStrobe" role="img" aria-label="Sampling simulation" class="light"></canvas>
-      <canvas id="cvRatio" role="img" aria-label="Ratio diagram" class="light"></canvas>
+      <div class="scene"><canvas id="cvLoop" role="img" aria-label="Water loop simulation"></canvas><canvas id="cvLine" role="img" aria-label="Wave travelling along a line"></canvas><canvas id="cvStrobe" role="img" aria-label="Sampling simulation"></canvas><canvas id="cvRatio" role="img" aria-label="Ratio diagram"></canvas></div>
       <div class="tctl" id="tctl"></div>
       <div class="readout" id="tout"></div>
       <div class="tip" id="ttry"></div>
       <div id="tbody"></div>
       <div class="tform" id="tform"></div>
-      <div class="tnav"><button id="prev">Previous term</button><button id="next" class="primary">Next term</button></div>
+      <div class="tnav"><button id="prev">Previous term</button><button id="hold">Pause</button><button id="next" class="primary">Next term</button></div>
     </section>
   </div>
+
+  <p class="small">Water pictures are an analogy: they show how things behave, not what they are made of.</p>
 </main>
-<footer><div class="container"><p>Simulated in your browser. Water pictures are an analogy: they show how things behave, not what they are made of.</p><p>Line drawings: our own, drawn on the <a href="https://github.com/lucasmarkes/hairline">Hairline</a> engine. <a href="https://github.com/hammadashraf96/rf-test-lab">Code</a>. <a href="https://hammadashraf96.github.io/">Hammad Ashraf</a></p></div></footer>
-<script src="js/water.js"></script>
-<script src="js/terms.js"></script>
-  <script src="css/motion.js?v=1" defer></script>
+<footer class="foot"><div class="container"><p>© 2026 Hammad Ashraf. All rights reserved: use by permission only.</p><ul><li><a href="https://hammadashraf96.github.io/#contact">Ask for permission</a></li><li><a href="https://github.com/hammadashraf96/rf-test-lab">Code</a></li><li><a href="https://hammadashraf96.github.io/">My other work</a></li></ul></div></footer>
+<script src="js/common.js?v=4"></script>
+<script src="js/formula.js?v=4"></script>
+<script src="js/water.js?v=4"></script>
+<script src="js/terms.js?v=4"></script>
 </body>
 </html>

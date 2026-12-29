@@ -44,13 +44,10 @@
   // ---------- plots ----------
   const rc = $('rect'), rx = rc.getContext('2d');
   const sc = $('smith'), sx = sc.getContext('2d');
-  const RW = 1000, RH = 420, SW = 420;
-  (function size() {
-    const r = window.devicePixelRatio || 1;
-    rc.width = RW * r; rc.height = RH * r; rx.setTransform(r, 0, 0, r, 0, 0);
-    sc.width = SW * r; sc.height = SW * r; sx.setTransform(r, 0, 0, r, 0, 0);
-  })();
-  const ML = 60, MR = 16, MT = 16, MB = 40;
+  let RW = 1000, RH = 420, SW = 420;
+  Lab.fit(rc, w => Math.max(300, w * 0.46), (w, h) => { RW = w; RH = h; if (raw) draw(); });
+  Lab.fit(sc, w => w, w => { SW = w; if (raw) draw(); });
+  const ML = 60, MR = 30, MT = 16, MB = 40;
 
   function draw() {
     const d = shown();
@@ -65,29 +62,30 @@
     }
     const X = f => ML + (f - st.f0) / (st.f1 - st.f0) * (RW - ML - MR);
     const Y = v => MT + (1 - (v - ya) / (yb - ya)) * (RH - MT - MB);
-    rx.fillStyle = '#fff'; rx.fillRect(0, 0, RW, RH);
-    rx.font = '12px system-ui, sans-serif'; rx.strokeStyle = '#e6e3da'; rx.fillStyle = '#5f5e5a';
+    rx.fillStyle = '#1a0833'; rx.fillRect(0, 0, RW, RH);
+    rx.font = '13px Sono, Sono Greek, sans-serif'; rx.strokeStyle = '#43246d'; rx.fillStyle = '#d3c4ea';
     const ystep = st.fmt === 'phase' ? 45 : (yb - ya > 60 ? 20 : 10);
     for (let v = ya; v <= yb + 1e-9; v += ystep) {
       rx.beginPath(); rx.moveTo(ML, Y(v) + .5); rx.lineTo(RW - MR, Y(v) + .5); rx.stroke();
       rx.textAlign = 'right'; rx.fillText(v + (st.fmt === 'phase' ? '°' : ' dB'), ML - 6, Y(v) + 4);
     }
-    for (let i = 0; i <= 10; i++) {
-      const f = st.f0 + i / 10 * (st.f1 - st.f0);
+    const nx = RW < 460 ? 3 : RW < 760 ? 5 : 10;
+    for (let i = 0; i <= nx; i++) {
+      const f = st.f0 + i / nx * (st.f1 - st.f0);
       rx.beginPath(); rx.moveTo(X(f) + .5, MT); rx.lineTo(X(f) + .5, RH - MB); rx.stroke();
       rx.textAlign = 'center'; rx.fillText(fmt(f, 'Hz'), X(f), RH - MB + 16);
     }
     rx.fillText('Frequency', (ML + RW - MR) / 2, RH - 6);
-    rx.strokeStyle = key === 's11' ? '#2b6fd6' : '#c2185b'; rx.lineWidth = 2; rx.beginPath();
+    rx.strokeStyle = key === 's11' ? '#ffc94a' : '#ff7ab8'; rx.lineWidth = 2; rx.beginPath();
     vals.forEach((v, i) => { const y = Y(Math.max(ya, Math.min(yb, v))); if (i === 0) rx.moveTo(X(fs[i]), y); else rx.lineTo(X(fs[i]), y); });
     rx.stroke();
     // marker
     const mi = nearest(st.marker);
-    rx.fillStyle = '#e65100';
+    rx.fillStyle = '#6fe3f5';
     const mxp = X(fs[mi]), myp = Y(Math.max(ya, Math.min(yb, vals[mi])));
     rx.beginPath(); rx.moveTo(mxp, myp - 2); rx.lineTo(mxp - 7, myp - 14); rx.lineTo(mxp + 7, myp - 14); rx.fill();
-    rx.textAlign = 'left'; rx.fillStyle = '#1f1f1d';
-    rx.fillText(`${st.trace.toUpperCase()} ${st.fmt === 'phase' ? 'phase' : 'log mag'}  ·  ${terms && st.corr ? 'CORRECTED (calibration on)' : 'RAW (no calibration)'}`, ML + 6, MT + 14);
+    rx.textAlign = 'left'; rx.fillStyle = '#f8f4ff';
+    rx.fillText(RW < 560 ? `${st.trace.toUpperCase()}: ${terms && st.corr ? 'corrected' : 'raw'}` : `${st.trace.toUpperCase()} ${st.fmt === 'phase' ? 'phase' : 'log magnitude'}: ${terms && st.corr ? 'corrected (calibration on)' : 'raw (no calibration)'}`, ML + 6, MT + 14);
 
     drawSmith(d, mi);
     const p = d[mi];
@@ -102,10 +100,10 @@
 
   function drawSmith(d, mi) {
     const R = SW / 2 - 20, cx = SW / 2, cy = SW / 2;
-    sx.fillStyle = '#fff'; sx.fillRect(0, 0, SW, SW);
+    sx.fillStyle = '#1a0833'; sx.fillRect(0, 0, SW, SW);
     sx.save();
     sx.beginPath(); sx.arc(cx, cy, R, 0, 2 * Math.PI); sx.clip();
-    sx.strokeStyle = '#e6e3da'; sx.lineWidth = 1;
+    sx.strokeStyle = '#43246d'; sx.lineWidth = 1;
     for (const r of [0.2, 0.5, 1, 2, 5]) { const rr = R / (1 + r); sx.beginPath(); sx.arc(cx + R * r / (1 + r), cy, rr, 0, 2 * Math.PI); sx.stroke(); }
     for (const x of [0.2, 0.5, 1, 2, 5]) {
       const rr = R / x;
@@ -113,15 +111,15 @@
       sx.beginPath(); sx.arc(cx + R, cy + rr, rr, 0, 2 * Math.PI); sx.stroke();
     }
     sx.beginPath(); sx.moveTo(cx - R, cy); sx.lineTo(cx + R, cy); sx.stroke();
-    sx.strokeStyle = '#2b6fd6'; sx.lineWidth = 2; sx.beginPath();
+    sx.strokeStyle = '#ffc94a'; sx.lineWidth = 2; sx.beginPath();
     d.forEach((p, i) => { const x = cx + p.s11[0] * R, y = cy - p.s11[1] * R; if (i === 0) sx.moveTo(x, y); else sx.lineTo(x, y); });
     sx.stroke();
     sx.restore();
-    sx.strokeStyle = '#8a877d'; sx.lineWidth = 1.2; sx.beginPath(); sx.arc(cx, cy, R, 0, 2 * Math.PI); sx.stroke();
+    sx.strokeStyle = '#a58cc9'; sx.lineWidth = 1.2; sx.beginPath(); sx.arc(cx, cy, R, 0, 2 * Math.PI); sx.stroke();
     const m = d[mi].s11;
-    sx.fillStyle = '#e65100'; sx.beginPath(); sx.arc(cx + m[0] * R, cy - m[1] * R, 5, 0, 2 * Math.PI); sx.fill();
-    sx.fillStyle = '#5f5e5a'; sx.font = '11px system-ui, sans-serif'; sx.textAlign = 'center';
-    sx.fillText('Short', cx - R + 16, cy - 6); sx.fillText('Open', cx + R - 16, cy - 6); sx.fillText('50 Ω', cx, cy - 6);
+    sx.fillStyle = '#6fe3f5'; sx.beginPath(); sx.arc(cx + m[0] * R, cy - m[1] * R, 5, 0, 2 * Math.PI); sx.fill();
+    sx.fillStyle = '#d3c4ea'; sx.font = '13px Sono, Sono Greek, sans-serif'; sx.textAlign = 'center';
+    sx.fillText('Short', cx - R + 24, cy - 6); sx.fillText('Open', cx + R - 24, cy - 6); sx.fillText('50 Ω', cx, cy - 6);
     sx.fillText('Inductive (upper half)', cx, cy - R + 30); sx.fillText('Capacitive (lower half)', cx, cy + R - 22);
   }
 

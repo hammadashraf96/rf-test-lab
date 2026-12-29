@@ -3,60 +3,54 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RF and Test Engineering Lab</title>
-<meta name="description" content="Free browser simulators for learning the oscilloscope, TDR, VNA and RLC circuits, with exercises and worked answers.">
+<title>RF Test Lab: learn RF test on instruments you can’t break</title>
+<meta name="description" content="Practise on a simulated oscilloscope, TDR and VNA in your browser, with exercises that check your answers.">
 <link rel="canonical" href="https://hammadashraf96.github.io/rf-test-lab/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RF Test Lab">
-<meta property="og:title" content="RF and Test Engineering Lab">
-<meta property="og:description" content="Free browser simulators for learning the oscilloscope, TDR, VNA and RLC circuits, with exercises and worked answers.">
+<meta property="og:title" content="RF Test Lab: learn RF test on instruments you can’t break">
+<meta property="og:description" content="Practise on a simulated oscilloscope, TDR and VNA in your browser, with exercises that check your answers.">
 <meta property="og:url" content="https://hammadashraf96.github.io/rf-test-lab/">
 <meta property="og:image" content="https://hammadashraf96.github.io/rf-test-lab/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#133a6b">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23133a6b'/%3E%3Cpath d='M3 16h6l3-9 6 18 4-9h7' fill='none' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E">
-<link rel="preload" href="fonts/chakra.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=2">
-  <link rel="stylesheet" href="css/motion.css?v=1" />
+<meta name="theme-color" content="#2b1150">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%233b1a68' d='M0 0h40v40H0z'/%3E%3Cpath fill='%23f2b632' d='M0 14h13v4h10V5h8v9h9v12h-9v9h-8V22H13v4H0z'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/sono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="container">
-  <a class="brand" href="index.html">RF Test Lab</a>
-  <nav aria-label="Pages"><a href="terms.html">Terms</a><a href="rlc.html">RLC</a><a href="scope.html">Oscilloscope</a><a href="tdr.html">TDR</a><a href="vna.html">VNA</a></nav>
+  <a class="brand" href="index.html"><svg viewBox="0 0 40 30" width="44" height="33" aria-hidden="true"><path fill="#f2b632" d="M0 10h13v3h10V2h8v8h9v10h-9v8h-8V17H13v3H0z"/><path fill="#ffe59a" d="M0 10h13v2H0zm23-8h8v2h-8zm8 8h9v2h-9z"/></svg>RF Test Lab</a>
+  <nav aria-label="Pages"><a href="terms.html">Terms</a><a href="rlc.html">RLC</a><a href="scope.html">Scope</a><a href="tdr.html">TDR</a><a href="vna.html">VNA</a></nav>
 </div></header>
 <main id="main">
-  <section class="hero container">
+  <section aria-label="Try it: shape the line and send a pulse">
+    <div class="play" data-js hidden><canvas id="line" role="img" aria-label="A gold line across a circuit board. Its width sets its impedance. A pulse runs along it and part of it bounces back wherever the width changes."></canvas></div>
+    <div class="playbar" data-js hidden><div class="container">
+      <p id="say" role="status"></p>
+      <div class="sets"><div class="keys" role="group" aria-label="Shape of the line"><button type="button" class="primary" id="fire">Send a pulse</button><button type="button" data-shape="neck">Thin part</button><button type="button" data-shape="pad">Wide part</button><button type="button" data-shape="even">Even line</button></div><div class="keys" role="group" aria-label="What is at the far end"><button type="button" data-end="open" aria-pressed="true">Open</button><button type="button" data-end="short" aria-pressed="false">Short</button><button type="button" data-end="load" aria-pressed="false">50 Ω</button></div></div>
+    </div></div>
+  </section>
+  <section class="intro container">
+    <h1>Learn RF test on instruments you can’t break</h1>
+    <div><p class="lead">An oscilloscope, a TDR and a VNA to practise on in your browser. The exercises check your answers and give you new values every time.</p><div class="keys"><a class="btn primary big" href="rlc.html">Start with RLC</a><a class="btn big" href="terms.html">Look up a term</a></div></div>
+  </section>
+  <section class="labs"><div class="container"><h2>Five labs</h2><p>They’re in the order I’d take them.</p><ol><li><a href="terms.html"><svg viewBox="0 0 230 84" aria-hidden="true"><path fill="#f2b632" d="M3 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM3 42a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM3 70a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM25.8 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM25.8 42a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM25.8 70a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM48.6 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM48.6 42a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM48.6 70a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM71.4 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM71.4 42a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM71.4 70a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM94.2 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM94.2 42a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM94.2 70a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM117 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM117 42a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM117 70a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM139.8 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM139.8 42a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM139.8 70a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM162.6 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM162.6 42a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM162.6 70a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM185.4 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM185.4 42a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM185.4 70a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM208.2 14a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM208.2 42a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM208.2 70a9 9 0 1 0 18 0a9 9 0 1 0 -18 0z"/><path fill="#1a0833" d="M8.4 14a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM8.4 42a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM8.4 70a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM31.2 14a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM31.2 42a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM31.2 70a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM54 14a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM54 42a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM54 70a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM76.8 14a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM76.8 42a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM76.8 70a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM99.6 14a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM99.6 42a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM99.6 70a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM122.4 14a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM122.4 42a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM122.4 70a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM145.2 14a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM145.2 42a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM145.2 70a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM168 14a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM168 42a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM168 70a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM190.8 14a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM190.8 42a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM190.8 70a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM213.6 14a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM213.6 42a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM213.6 70a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0z"/></svg><h3>Terms</h3><p>Start here if the words are new. Voltage, impedance, return loss, S-parameters, aliasing and the rest, each with its own live water-in-a-pipe simulation.</p><span class="n">30 terms</span></a></li><li><a href="rlc.html"><svg viewBox="0 0 230 84" aria-hidden="true"><path fill="none" stroke="#f2b632" stroke-width="5" d="M0 42H20V10H84V74H30V20H74V64H40V30H64V54H52"/><path fill="#f2b632" d="M48 49h10v10h-10z"/><path fill="none" stroke="#ffe59a" stroke-width="3" d="M53 47C60 6 90 -2 98 38"/><path fill="#f2b632" d="M94 39h12v6h-12zM104 12h5v60h-5zM109 14h22v5h-22zM109 26h22v5h-22zM109 38h22v5h-22zM109 50h22v5h-22zM109 62h22v5h-22zM113 20h22v5h-22zM113 32h22v5h-22zM113 44h22v5h-22zM113 56h22v5h-22zM113 68h22v5h-22zM135 12h5v60h-5zM138 39h16v6h-16z"/><path fill="#f2b632" d="M154 30h8v24h-8z"/><path fill="#b9a7d6" d="M162 32h40v20h-40z"/><path fill="#f2b632" d="M202 30h8v24h-8z"/><path fill="#f2b632" d="M210 39h20v6h-20z"/></svg><h3>RLC explorer</h3><p>Change R, L and C and watch resonance, Q and ringing follow. See why a long probe ground lead rings.</p><span class="n">3 exercises</span></a></li><li><a href="scope.html"><svg viewBox="0 0 230 84" aria-hidden="true"><path fill="none" stroke="#f2b632" stroke-width="7" stroke-linejoin="round" d="M0 66H22V18H54V66H86V18H118V66H150V18H182V66H230"/></svg><h3>Oscilloscope</h3><p>Trigger a sine, check a clock, catch a rare pulse, time a buffer and decode an I2C bus by hand.</p><span class="n">5 exercises</span></a></li><li><a href="tdr.html"><svg viewBox="0 0 230 84" aria-hidden="true"><path fill="#f2b632" d="M0 33h60v18h-60z"/><path fill="#f2b632" d="M60 39h52v6h-52z"/><path fill="#f2b632" d="M112 14h52v56h-52z"/><path fill="#f2b632" d="M164 33h66v18h-66z"/><path fill="#ffe59a" d="M0 33h60v3h-60zM60 39h52v2h-52zM112 14h52v3h-52zM164 33h66v3h-66z"/></svg><h3>TDR</h3><p>Find opens and shorts, work out the impedance and length of a bad piece of trace, and tell a via from a bond wire.</p><span class="n">5 exercises</span></a></li><li><a href="vna.html"><svg viewBox="0 0 230 84" aria-hidden="true"><path fill="#f2b632" d="M0 6h40v16h-40zM0 34h16v16h-16zM0 62h40v16h-40zM16 34h24v16h-24zM30 6h10v72h-10z"/><path fill="#f2b632" d="M62 6h16v16h-16zM62 34h16v16h-16zM62 62h16v16h-16zM78 6h14v16h-14zM78 62h14v16h-14z"/><path fill="#f2b632" d="M114 6h16v16h-16zM114 34h16v16h-16zM114 62h16v16h-16zM130 6h18v10h-18zM130 68h18v10h-18z"/><path fill="#b9a7d6" d="M134 16h10v52h-10z"/><path fill="#f2b632" d="M130 38h18v8h-18z"/><path fill="#f2b632" d="M170 6h60v16h-60zM170 34h60v16h-60zM170 62h60v16h-60z"/></svg><h3>VNA</h3><p>Calibrate it with short, open, load and thru. Then measure an antenna, a resistor, a cable and a filter on a Smith chart.</p><span class="n">8 exercises</span></a></li></ol></div></section>
+  <section class="asks"><div class="container">
+    <div><h2>Before you start</h2><p class="rule">Before every measurement, say out loud what you expect to see. If the result is different, find out why. That’s Rule #9 from Eric Bogatin’s S-parameter course.</p></div>
     <div>
-      <h1>Learn RF test on instruments you can’t break</h1>
-      <p class="lead">Simulators of the oscilloscope, TDR and VNA that run in your browser, with exercises that check your answers.</p>
-      <div class="bar"><a class="btn primary" href="rlc.html">Start with RLC</a><a class="btn" href="terms.html">Look up a term</a></div>
+      <details open><summary>Does it behave like the real thing?</summary><p>The signals, reflections and calibration errors are calculated, not drawn, so wrong settings give you wrong readings. What you won’t learn here is the handling: tightening connectors, moving cables and landing probes.</p></details>
+      <details><summary>What do I need to know first?</summary><p>Nothing about RF. If the words are new, start with the terms: each one is shown as water in a pipe.</p></details>
+      <details><summary>Does it work on a phone?</summary><p>Yes, but the scope and the VNA have a lot of controls. They’re easier on a bigger screen.</p></details>
+      <details><summary>Are my answers saved or sent anywhere?</summary><p>No. Everything runs in your browser and is gone when you close the page.</p></details>
     </div>
-    <div class="figure-line" id="patch"></div>
-  </section>
-  <section class="page container">
-    <h2>Pick a lab</h2>
-    <p class="lead">Each lab has step-by-step guides and exercises with random values, so you can practise as often as you like. They are in the order we suggest.</p>
-    <div class="side" data-pick="Labs">
-    <div class="panel lab" data-name="Start: the words"><img src="img/lab-terms.webp" width="1000" height="560" alt="" loading="lazy"><div><h2>Understanding terms</h2><p>Start here if the words are new. Voltage, current, capacitor, inductor, impedance, resonance, Γ, return loss, VSWR, S-parameters, dB, aliasing and more, each with its own live water-in-a-pipe simulation.</p><ul class="facts"><li>30 terms</li><li>water simulations</li></ul><a class="btn primary" href="terms.html">Open the terms</a></div></div>
-    <div class="panel lab" data-name="1. RLC explorer"><img src="img/lab-rlc.webp" width="1000" height="560" alt="" loading="lazy"><div><h2>RLC explorer</h2><p class="why">The physics behind everything else.</p><p>Electricity as water in a pipe: valves, water wheels and membranes. Watch resonance, Q and ringing change as you move R, L and C, and see why long probe grounds ring.</p><ul class="facts"><li>3 exercises</li></ul><a class="btn primary" href="rlc.html">Open RLC explorer</a></div></div>
-    <div class="panel lab" data-name="2. Oscilloscope"><img src="img/lab-scope.webp" width="1000" height="560" alt="" loading="lazy"><div><h2>Virtual oscilloscope</h2><p class="why">Exercises 1 to 5.</p><p>Trigger a sine wave, check a clock, catch a rare pulse, measure a buffer's delay, and decode an I2C bus by hand. Includes probe settings, bandwidth, aliasing and probe ground-lead ringing.</p><ul class="facts"><li>5 exercises</li><li>sandbox</li></ul><a class="btn primary" href="scope.html">Open virtual oscilloscope</a></div></div>
-    <div class="panel lab" data-name="3. TDR"><img src="img/lab-tdr.webp" width="1000" height="560" alt="" loading="lazy"><div><h2>TDR simulator</h2><p class="why">Exercises 1 to 5.</p><p>Find opens and shorts, check a thru, calculate the impedance and length of a bad trace section, tell a via from a bond wire, and see how rise time limits resolution.</p><ul class="facts"><li>5 exercises</li><li>line builder</li></ul><a class="btn primary" href="tdr.html">Open TDR simulator</a></div></div>
-    <div class="panel lab" data-name="4. VNA"><img src="img/lab-vna.webp" width="1000" height="560" alt="" loading="lazy"><div><h2>VNA and calibration</h2><p class="why">Calibrate first, then the exercises.</p><p>Calibrate a simulated VNA with short, open, load and thru, verify it, then measure an antenna, a resistor, a cable and a filter. Includes a Smith chart, calibration methods, probe types and GSG probes.</p><ul class="facts"><li>8 exercises</li><li>Smith chart</li></ul><a class="btn primary" href="vna.html">Open VNA and calibration</a></div></div>
-    </div>
-    <div class="tip">Follow Rule #9 from Eric Bogatin's S-parameter course: before every measurement, say out loud what you expect to see. If the result is different, either your setup or your intuition is wrong, and finding out which is how you learn.</div>
-  </section>
+  </div></section>
 </main>
-<footer><div class="container"><p>Open source practice tool for students and new engineers.</p><p>Line drawings: our own, drawn on the <a href="https://github.com/lucasmarkes/hairline">Hairline</a> engine. <a href="https://github.com/hammadashraf96/rf-test-lab">Code</a>. <a href="https://hammadashraf96.github.io/">Hammad Ashraf</a></p></div></footer>
-<script src="pick.js?v=1"></script>
-<script src="js/lab.js?v=1"></script>
-<script type="module">
-  const el = document.getElementById("patch");
-  try { (await import("./vendor/drawings-labs.js?v=2")).labbench(el, { theme: "dark", label: "A lab bench with one instrument per lab. Point at one to light its screen." }); }
-  catch { el.remove(); }
-</script>
-  <script src="css/motion.js?v=1" defer></script>
+<footer class="foot"><div class="container"><p>© 2026 Hammad Ashraf. All rights reserved: use by permission only.</p><ul><li><a href="https://hammadashraf96.github.io/#contact">Ask for permission</a></li><li><a href="https://github.com/hammadashraf96/rf-test-lab">Code</a></li><li><a href="https://hammadashraf96.github.io/">My other work</a></li></ul></div></footer>
+<script src="js/line.js?v=4"></script>
+<script src="js/home.js?v=4"></script>
 </body>
 </html>

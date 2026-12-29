@@ -15,27 +15,26 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#133a6b">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23133a6b'/%3E%3Cpath d='M3 16h6l3-9 6 18 4-9h7' fill='none' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E">
-<link rel="preload" href="fonts/chakra.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=2">
-  <link rel="stylesheet" href="css/motion.css?v=1" />
+<meta name="theme-color" content="#2b1150">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%233b1a68' d='M0 0h40v40H0z'/%3E%3Cpath fill='%23f2b632' d='M0 14h13v4h10V5h8v9h9v12h-9v9h-8V22H13v4H0z'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/sono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="container">
-  <a class="brand" href="index.html">RF Test Lab</a>
-  <nav aria-label="Pages"><a href="terms.html">Terms</a><a href="rlc.html">RLC</a><a href="scope.html">Oscilloscope</a><a href="tdr.html" class="on" aria-current="page">TDR</a><a href="vna.html">VNA</a></nav>
+  <a class="brand" href="index.html"><svg viewBox="0 0 40 30" width="44" height="33" aria-hidden="true"><path fill="#f2b632" d="M0 10h13v3h10V2h8v8h9v10h-9v8h-8V17H13v3H0z"/><path fill="#ffe59a" d="M0 10h13v2H0zm23-8h8v2h-8zm8 8h9v2h-9z"/></svg>RF Test Lab</a>
+  <nav aria-label="Pages"><a href="terms.html">Terms</a><a href="rlc.html">RLC</a><a href="scope.html">Scope</a><a href="tdr.html" aria-current="page">TDR</a><a href="vna.html">VNA</a></nav>
 </div></header>
 <main id="main" class="page container">
   <h1 class="title">TDR simulator</h1>
-  <p class="lead">A time domain reflectometer sends a fast voltage step down a cable or trace and records what bounces back. This simulator calculates every reflection on a real chain of transmission lines. Drag the two cursors on the plot to measure.</p>
+  <p class="lead">A time domain reflectometer sends a fast voltage step down a cable or trace and records what bounces back. Drag the two cursors on the plot to measure.</p>
 
-  <div data-pick="TDR pages">
+  <div data-tabs="TDR pages">
 <div data-name="Simulator" id="simulator">
   <div class="grid2">
     <section>
-      <canvas id="plot" role="img" aria-label="TDR trace with two cursors" class="light"></canvas>
+      <canvas id="plot" role="img" aria-label="TDR trace with two cursors"></canvas>
       <div class="readout" id="curout"></div>
       <div class="controls">
         <div class="ctl">
@@ -49,7 +48,7 @@
           <label>Rise time <select id="tr">
             <option value="1e-11">10 ps</option><option value="2.5e-11">25 ps</option><option value="3.5e-11">35 ps</option>
             <option value="5e-11">50 ps</option><option value="1e-10">100 ps</option><option value="2e-10">200 ps</option></select></label>
-          <p style="font-size:.8rem;color:var(--quiet);margin:6px 0 0">1 V step from a 50 Ω source, so a matched 50 Ω line sits at 0.5 V.</p>
+          <p class="small">1 V step from a 50 Ω source, so a matched 50 Ω line sits at 0.5 V.</p>
         </div>
         <div class="ctl">
           <h4>Zoom (time)</h4>
@@ -59,13 +58,13 @@
         </div>
       </div>
 
-      <div class="panel" id="editor" style="margin-top:12px">
+      <div class="panel" id="editor">
         <h3>Build your line</h3>
         <table class="segs" id="segs"></table>
         <div class="bar">
           <button id="addseg">+ Segment</button><button id="addvia">+ Via (capacitive)</button><button id="addwire">+ Bond wire (inductive)</button>
           <label>Load <select id="loadsel"><option value="open">Open</option><option value="0">Short (0 Ω)</option><option value="50">50 Ω (matched / thru)</option><option value="custom">Custom</option></select></label>
-          <input type="text" id="loadr" value="75" style="width:60px"> Ω
+          <input type="text" id="loadr" value="75" aria-label="Custom load in ohms"> Ω
         </div>
       </div>
 
@@ -97,8 +96,8 @@
           <label>Speed <select id="animSpeed"><option value="0.5">Slow</option><option value="1" selected>Normal</option><option value="2">Fast</option></select></label>
           <span class="mono" id="animT"></span>
         </div>
-        <canvas id="anim" role="img" aria-label="A step travelling down the line" class="light"></canvas>
-        <p id="animMsg" style="min-height:3em"></p>
+        <div class="scene"><canvas id="anim" role="img" aria-label="A step travelling down the line"></canvas></div>
+        <p id="animMsg"></p>
 </div>
 <div class="panel howto" id="method" data-name="Open, short or thru">
 <h2>How to check and calculate an open, short or thru</h2>
@@ -107,10 +106,10 @@
           <li><b>Find the incident level.</b> Right after the step leaves, the trace sits at the line's impedance: 50 Ω, ρ = 0, or 0.5 V for a 1 V step.</li>
           <li><b>Find the change.</b> Put cursor A at the start of the line and cursor B in the middle of the step where the trace changes.</li>
           <li><b>Distance.</b> The step travels out and back, so halve the round trip:
-            <div style="margin:4px 0"><img src="img/f/tdrdv.svg" alt="d = v t / 2, v = c / sqrt(er)" style="height:46px;vertical-align:middle"> <span style="color:var(--quiet)">(c ≈ 30 cm/ns)</span></div>
+            <div><span class="fx">d = {v t}/{2}</span> <span class="fx">v = {c}/{√{ε_r}}</span> (c ≈ 30 cm/ns)</div>
             Coax with εr = 2.25: v = 20 cm/ns. FR-4 circuit board with εr ≈ 4: v = 15 cm/ns.</li>
           <li><b>Reflection coefficient.</b> Read the voltage after the change: <span class="mono">ρ = V ÷ V<sub>incident</sub> − 1</span>.</li>
-          <li><b>Impedance.</b> <img src="img/f/tdrz.svg" alt="Z = Z0 (1 + rho) / (1 - rho)" style="height:46px;vertical-align:middle">, with Z<sub>0</sub> = 50 Ω.</li>
+          <li><b>Impedance.</b> <span class="fx">Z = Z_0 {1 + ρ}/{1 − ρ}</span>, with Z<sub>0</sub> = 50 Ω.</li>
         </ol>
 </div>
 <div class="panel howto" data-name="What each end looks like">
@@ -137,13 +136,12 @@
 </div>
 </div>
 </main>
-<footer><div class="container"><p>Lossless transmission-line model, calculated in your browser.</p><p>Line drawings: our own, drawn on the <a href="https://github.com/lucasmarkes/hairline">Hairline</a> engine. <a href="https://github.com/hammadashraf96/rf-test-lab">Code</a>. <a href="https://hammadashraf96.github.io/">Hammad Ashraf</a></p></div></footer>
-<script src="js/common.js"></script>
-<script src="js/tdr-sim.js"></script>
-<script src="js/tdr-ui.js"></script>
-<script src="js/tdr-anim.js"></script>
-<script src="pick.js?v=1"></script>
-<script src="js/lab.js?v=1"></script>
-  <script src="css/motion.js?v=1" defer></script>
+<footer class="foot"><div class="container"><p>© 2026 Hammad Ashraf. All rights reserved: use by permission only.</p><ul><li><a href="https://hammadashraf96.github.io/#contact">Ask for permission</a></li><li><a href="https://github.com/hammadashraf96/rf-test-lab">Code</a></li><li><a href="https://hammadashraf96.github.io/">My other work</a></li></ul></div></footer>
+<script src="js/common.js?v=4"></script>
+<script src="js/tdr-sim.js?v=4"></script>
+<script src="js/tdr-ui.js?v=4"></script>
+<script src="js/tdr-anim.js?v=4"></script>
+<script src="js/formula.js?v=4"></script>
+<script src="js/tabs.js?v=4"></script>
 </body>
 </html>

@@ -15,21 +15,20 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#133a6b">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23133a6b'/%3E%3Cpath d='M3 16h6l3-9 6 18 4-9h7' fill='none' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E">
-<link rel="preload" href="fonts/chakra.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=2">
-  <link rel="stylesheet" href="css/motion.css?v=1" />
+<meta name="theme-color" content="#2b1150">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%233b1a68' d='M0 0h40v40H0z'/%3E%3Cpath fill='%23f2b632' d='M0 14h13v4h10V5h8v9h9v12h-9v9h-8V22H13v4H0z'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/sono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="container">
-  <a class="brand" href="index.html">RF Test Lab</a>
-  <nav aria-label="Pages"><a href="terms.html">Terms</a><a href="rlc.html">RLC</a><a href="scope.html" class="on" aria-current="page">Oscilloscope</a><a href="tdr.html">TDR</a><a href="vna.html">VNA</a></nav>
+  <a class="brand" href="index.html"><svg viewBox="0 0 40 30" width="44" height="33" aria-hidden="true"><path fill="#f2b632" d="M0 10h13v3h10V2h8v8h9v10h-9v8h-8V17H13v3H0z"/><path fill="#ffe59a" d="M0 10h13v2H0zm23-8h8v2h-8zm8 8h9v2h-9z"/></svg>RF Test Lab</a>
+  <nav aria-label="Pages"><a href="terms.html">Terms</a><a href="rlc.html">RLC</a><a href="scope.html" aria-current="page">Scope</a><a href="tdr.html">TDR</a><a href="vna.html">VNA</a></nav>
 </div></header>
 <main id="main" class="page container">
   <h1 class="title">Virtual oscilloscope</h1>
-  <p class="lead">A practice scope with real behaviour: triggering, probe settings, bandwidth, sample rate and aliasing, trigger modes, cursors and automatic measurements. Pick an exercise on the right. Each one starts with poor settings on purpose, so you learn to fix them.</p>
+  <p class="lead">Pick an exercise, fix the bad settings it starts with, then read the answer off the screen. Triggering, probes, bandwidth, sample rate and aliasing all behave as they do on a real scope.</p>
 
   <div class="grid2">
     <section>
@@ -47,45 +46,39 @@
         <button id="dec">Decode I2C</button>
       </div>
 
-<div class="knobs" data-pick="Scope controls">
+<div class="knobs" data-tabs="Scope controls">
 <div data-name="Controls">
       <div class="controls">
         <div class="ctl">
-          <h4><span class="dot ch1"></span> Channel 1 <input type="checkbox" id="on0"></h4>
-          <label>V/div <select id="vdiv0"></select></label>
-          <label>Offset <input type="range" id="off0" min="-4" max="4" step="0.1"></label>
-          <label><span></span><span id="offv0" class="mono"></span></label>
+          <h4><label><span class="dot ch1"></span> Channel 1 <input type="checkbox" id="on0"></label></h4>
+          <div class="dials"><label class="turn">V/div <select id="vdiv0" data-knob></select></label><label class="turn">Offset <input type="range" class="hide" id="off0" min="-4" max="4" step="0.1" data-knob><span id="offv0" class="val"></span></label></div>
           <label>Coupling <select id="cpl0"><option>DC</option><option>AC</option></select></label>
           <label>Probe <select id="prb0"><option value="1">1X</option><option value="10">10X</option></select></label>
         </div>
         <div class="ctl">
-          <h4><span class="dot ch2"></span> Channel 2 <input type="checkbox" id="on1"></h4>
-          <label>V/div <select id="vdiv1"></select></label>
-          <label>Offset <input type="range" id="off1" min="-4" max="4" step="0.1"></label>
-          <label><span></span><span id="offv1" class="mono"></span></label>
+          <h4><label><span class="dot ch2"></span> Channel 2 <input type="checkbox" id="on1"></label></h4>
+          <div class="dials"><label class="turn">V/div <select id="vdiv1" data-knob></select></label><label class="turn">Offset <input type="range" class="hide" id="off1" min="-4" max="4" step="0.1" data-knob><span id="offv1" class="val"></span></label></div>
           <label>Coupling <select id="cpl1"><option>DC</option><option>AC</option></select></label>
           <label>Probe <select id="prb1"><option value="1">1X</option><option value="10">10X</option></select></label>
         </div>
         <div class="ctl">
           <h4>Horizontal</h4>
-          <label>Time/div <select id="tdiv"></select></label>
-          <label>Trigger position <input type="range" id="hpos" min="0" max="10" step="0.1"></label>
-          <label><span></span><span id="hposv" class="mono"></span></label>
+          <div class="dials"><label class="turn">Time/div <select id="tdiv" data-knob></select></label><label class="turn">Position <input type="range" class="hide" id="hpos" min="0" max="10" step="0.1" data-knob><span id="hposv" class="val"></span></label></div>
+          <p class="small">Position moves the trigger point left or right on the screen.</p>
         </div>
         <div class="ctl">
           <h4>Trigger</h4>
+          <div class="dials"><label class="turn">Level (V) <input type="text" id="tlevel" data-knob="tdn tup"></label><div class="keys"><button id="tdn" aria-label="Lower the trigger level">−</button><button id="tup" aria-label="Raise the trigger level">+</button><button id="t50">Set to 50%</button></div></div>
           <label>Type <select id="ttype"><option value="edge">Edge</option><option value="i2c">I2C START</option></select></label>
           <label>Source <select id="tsrc"><option value="0">CH1</option><option value="1">CH2</option></select></label>
           <label>Slope <select id="tslope"><option value="rise">Rising ↑</option><option value="fall">Falling ↓</option></select></label>
-          <label>Level (V) <input type="text" id="tlevel"></label>
-          <label><span></span><span><button id="tdn">−</button> <button id="tup">+</button> <button id="t50">50%</button></span></label>
           <label>Mode <select id="tmode"><option value="auto">Auto</option><option value="normal">Normal</option><option value="single">Single</option></select></label>
         </div>
         <div class="ctl">
           <h4>Acquisition and probe</h4>
           <label>Bandwidth <select id="bw"></select></label>
           <label>Probe ground <select id="gnd"><option value="short">Short spring</option><option value="long">Long clip lead</option></select></label>
-          <p style="font-size:.8rem;color:var(--quiet);margin:6px 0 0">Memory: 2,500 points. Max sample rate: 5 GSa/s. The probes are real 10X probes.</p>
+          <p class="small">Memory: 2,500 points. Max sample rate: 5 GSa/s. The probes are real 10X probes.</p>
         </div>
         <div class="ctl" id="genpanel">
           <h4>Function generator (CH1)</h4>
@@ -116,12 +109,12 @@
           <button data-id="i2c">5. I2C</button>
           <button data-id="sandbox">Sandbox</button>
         </div>
-<div data-pick="Exercise help">
+<div data-tabs="Exercise help">
 <div class="panel howto" data-name="How to">
 <div class="howto" id="howto"></div>
 </div>
 <div class="panel howto" data-name="Questions">
-<p style="font-size:.85rem;color:var(--quiet)">Type numbers with or without prefixes: 2.2k, 4.7e3, 3.2n and 0.0000000032 all work.</p>
+<p class="small">Type numbers with or without prefixes: 2.2k, 4.7e3, 3.2n and 0.0000000032 all work.</p>
         <div id="questions"></div>
         <div class="bar"><button id="newvals" class="primary">New signal (new answers)</button></div>
 </div>
@@ -152,12 +145,11 @@
     </aside>
   </div>
 </main>
-<footer><div class="container"><p>Self-contained practice tool. All signals are simulated in your browser.</p><p>Line drawings: our own, drawn on the <a href="https://github.com/lucasmarkes/hairline">Hairline</a> engine. <a href="https://github.com/hammadashraf96/rf-test-lab">Code</a>. <a href="https://hammadashraf96.github.io/">Hammad Ashraf</a></p></div></footer>
-<script src="js/common.js"></script>
-<script src="js/scope-sim.js"></script>
-<script src="js/scope-ui.js"></script>
-<script src="pick.js?v=1"></script>
-<script src="js/lab.js?v=1"></script>
-  <script src="css/motion.js?v=1" defer></script>
+<footer class="foot"><div class="container"><p>© 2026 Hammad Ashraf. All rights reserved: use by permission only.</p><ul><li><a href="https://hammadashraf96.github.io/#contact">Ask for permission</a></li><li><a href="https://github.com/hammadashraf96/rf-test-lab">Code</a></li><li><a href="https://hammadashraf96.github.io/">My other work</a></li></ul></div></footer>
+<script src="js/common.js?v=4"></script>
+<script src="js/scope-sim.js?v=4"></script>
+<script src="js/scope-ui.js?v=4"></script>
+<script src="js/knob.js?v=4"></script>
+<script src="js/tabs.js?v=4"></script>
 </body>
 </html>

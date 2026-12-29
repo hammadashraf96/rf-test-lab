@@ -15,27 +15,26 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#133a6b">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23133a6b'/%3E%3Cpath d='M3 16h6l3-9 6 18 4-9h7' fill='none' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E">
-<link rel="preload" href="fonts/chakra.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=2">
-  <link rel="stylesheet" href="css/motion.css?v=1" />
+<meta name="theme-color" content="#2b1150">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%233b1a68' d='M0 0h40v40H0z'/%3E%3Cpath fill='%23f2b632' d='M0 14h13v4h10V5h8v9h9v12h-9v9h-8V22H13v4H0z'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/sono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="container">
-  <a class="brand" href="index.html">RF Test Lab</a>
-  <nav aria-label="Pages"><a href="terms.html">Terms</a><a href="rlc.html">RLC</a><a href="scope.html">Oscilloscope</a><a href="tdr.html">TDR</a><a href="vna.html" class="on" aria-current="page">VNA</a></nav>
+  <a class="brand" href="index.html"><svg viewBox="0 0 40 30" width="44" height="33" aria-hidden="true"><path fill="#f2b632" d="M0 10h13v3h10V2h8v8h9v10h-9v8h-8V17H13v3H0z"/><path fill="#ffe59a" d="M0 10h13v2H0zm23-8h8v2h-8zm8 8h9v2h-9z"/></svg>RF Test Lab</a>
+  <nav aria-label="Pages"><a href="terms.html">Terms</a><a href="rlc.html">RLC</a><a href="scope.html">Scope</a><a href="tdr.html">TDR</a><a href="vna.html" aria-current="page">VNA</a></nav>
 </div></header>
 <main id="main" class="page container">
   <h1 class="title">Vector network analyzer (VNA) and calibration</h1>
-  <p class="lead">A VNA sweeps a sine wave across frequency and measures, at every frequency, how much of it reflects back (S11) and how much gets through (S21), including the timing (phase). Its cables and ports add their own errors, so you calibrate first. This simulated VNA has realistic hidden errors: calibrate it and see them disappear.</p>
+  <p class="lead">A vector network analyzer sweeps a sine wave across frequency and measures how much reflects back (S11) and how much gets through (S21). This one has hidden cable and port errors: calibrate it and see them disappear.</p>
 
-  <div data-pick="VNA pages">
+  <div data-tabs="VNA pages">
 <div data-name="Simulator" id="simulator">
   <div class="grid2">
     <section>
-      <canvas id="rect" role="img" aria-label="S-parameter plot with a marker" class="light"></canvas>
+      <canvas id="rect" role="img" aria-label="S-parameter plot with a marker"></canvas>
       <div class="readout" id="mkout"></div>
       <div class="bar"><span id="calstate" class="status"></span></div>
 
@@ -43,7 +42,7 @@
         <div class="ctl">
           <h4>1. What is connected</h4>
           <label>Ports <select id="conn"></select></label>
-          <p style="font-size:.8rem;color:var(--quiet);margin:6px 0 0">Change this as you would plug a different standard or device into the cable.</p>
+          <p class="small">Change this as you would plug a different standard or device into the cable.</p>
         </div>
         <div class="ctl">
           <h4>2. Calibrate</h4>
@@ -60,7 +59,7 @@
           <label>Trace <select id="trace"><option value="s11">S11 (reflection)</option><option value="s21">S21 (transmission)</option></select></label>
           <label>Format <select id="fmt"><option value="logmag">Log magnitude (dB)</option><option value="phase">Phase (°)</option></select></label>
           <label>Correction on <input type="checkbox" id="corr" checked></label>
-          <p style="font-size:.8rem;color:var(--quiet);margin:6px 0 0">Click or drag on the plot to move the marker.</p>
+          <p class="small">Click or drag on the plot to move the marker.</p>
         </div>
         <div class="ctl">
           <h4>Setup</h4>
@@ -71,16 +70,16 @@
           <label>IF bandwidth <select id="ifbw"><option value="100">100 Hz</option><option value="1000" selected>1 kHz</option><option value="10000">10 kHz</option><option value="100000">100 kHz</option></select></label>
         </div>
       </div>
-      <p style="font-size:.85rem;color:var(--quiet)" id="sweeptime"></p>
-      <p style="font-size:.85rem;color:var(--bad)" id="setupnote"></p>
+      <p class="small" id="sweeptime"></p>
+      <p class="small" id="setupnote"></p>
     </section>
     <aside>
       <div class="panel">
         <h3>Smith chart (S11)</h3>
-        <canvas id="smith" role="img" aria-label="Smith chart of S11" class="light"></canvas>
-        <p style="font-size:.85rem;color:var(--quiet)">The Smith chart plots the reflection as a point: the centre is a perfect 50 Ω match, the far left is a short, and the far right is an open. The distance from the centre is how much reflects.</p>
+        <canvas id="smith" role="img" aria-label="Smith chart of S11"></canvas>
+        <p class="small">The Smith chart plots the reflection as a point: the centre is a perfect 50 Ω match, the far left is a short, and the far right is an open. The distance from the centre is how much reflects.</p>
       </div>
-      <div class="panel" style="margin-top:14px">
+      <div class="panel">
         <h3>Exercises</h3>
         <div id="questions"></div>
         <div class="bar"><button id="newvals" class="primary">New devices (new answers)</button></div>
@@ -190,12 +189,11 @@
 </div>
 </div>
 </main>
-<footer><div class="container"><p>Simulated VNA with a one-port error model and transmission tracking. A real two-port calibration also corrects load match and isolation (12 terms).</p><p>Line drawings: our own, drawn on the <a href="https://github.com/lucasmarkes/hairline">Hairline</a> engine. <a href="https://github.com/hammadashraf96/rf-test-lab">Code</a>. <a href="https://hammadashraf96.github.io/">Hammad Ashraf</a></p></div></footer>
-<script src="js/common.js"></script>
-<script src="js/vna-sim.js"></script>
-<script src="js/vna-ui.js"></script>
-<script src="pick.js?v=1"></script>
-<script src="js/lab.js?v=1"></script>
-  <script src="css/motion.js?v=1" defer></script>
+<footer class="foot"><div class="container"><p>© 2026 Hammad Ashraf. All rights reserved: use by permission only.</p><ul><li><a href="https://hammadashraf96.github.io/#contact">Ask for permission</a></li><li><a href="https://github.com/hammadashraf96/rf-test-lab">Code</a></li><li><a href="https://hammadashraf96.github.io/">My other work</a></li></ul></div></footer>
+<script src="js/common.js?v=4"></script>
+<script src="js/vna-sim.js?v=4"></script>
+<script src="js/vna-ui.js?v=4"></script>
+<script src="js/formula.js?v=4"></script>
+<script src="js/tabs.js?v=4"></script>
 </body>
 </html>

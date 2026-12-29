@@ -25,13 +25,10 @@
   // ---------- DOM ----------
   const $ = id => document.getElementById(id);
   const cv = $('screen'), ctx = cv.getContext('2d');
-  const W = 1000, H = 640, GX = 10, GY = 8, DW = W / GX, DH = H / GY;
-  function sizeCanvas() {
-    const r = window.devicePixelRatio || 1;
-    cv.width = W * r; cv.height = H * r;
-    ctx.setTransform(r, 0, 0, r, 0, 0);
-  }
-  sizeCanvas();
+  const GX = 10, GY = 8;
+  let W = 1000, H = 640, DW = W / GX, DH = H / GY, seen = true;
+  Lab.fit(cv, w => w * (w < 560 ? 0.86 : 0.62), (w, h) => { W = w; H = h; DW = W / GX; DH = H / GY; if (scn) draw(); });
+  new IntersectionObserver(l => { seen = l[l.length - 1].isIntersecting; }).observe(cv);
 
   // ---------- controls ----------
   function buildControls() {
@@ -59,7 +56,7 @@
     $('ttype').value = st.trig.type;
     $('tsrc').value = String(st.trig.src);
     $('tslope').value = st.trig.slope;
-    $('tlevel').value = Number(st.trig.level.toPrecision(3));
+    $('tlevel').value = +st.trig.level.toFixed(Math.min(6, Math.max(2, 2 - Math.floor(Math.log10(st.ch[st.trig.src].vdiv)))));
     $('tmode').value = st.trig.mode;
     $('bw').value = String(st.bw);
     $('gnd').value = st.longGround ? 'long' : 'short';
@@ -67,6 +64,8 @@
     $('run').classList.toggle('on', !st.run);
     $('cur').classList.toggle('on', st.cursors);
     $('dec').classList.toggle('on', st.decode);
+    $('cur').setAttribute('aria-pressed', st.cursors); $('dec').setAttribute('aria-pressed', st.decode);
+    if (window.Knob) Knob.sync();
   }
 
   function bind() {
@@ -91,7 +90,10 @@
     $('gnd').onchange = e => { st.longGround = e.target.value === 'long'; };
     $('run').onclick = () => { st.run = !st.run; if (st.run && st.trig.mode === 'single') st.trig.mode = 'normal'; syncControls(); };
     $('single').onclick = () => { st.trig.mode = 'single'; st.run = true; syncControls(); };
-    $('auto').onclick = () => { applySettings(scn.autoset()); };
+    $('auto').onclick = () => {
+      applySettings(scn.autoset()); acquire();
+      if (st.statusCls === 'wait' && scn.id !== 'pulse') { setLevel50(); syncControls(); }
+    };
     $('messy').onclick = () => { loadScenario(scn.id, false); };
     $('cur').onclick = () => { st.cursors = !st.cursors; syncControls(); };
     $('dec').onclick = () => { st.decode = !st.decode; syncControls(); };
@@ -195,17 +197,17 @@
   function setStatus(s, cls) { st.status = s; st.statusCls = cls; }
 
   // ---------- drawing ----------
-  const COL = ['#f2d13a', '#3fd0e6'];
+  const COL = ['#ffd84a', '#6fe3f5'];
   function yPix(i, v) { const c = st.ch[i]; return H / 2 - (v / c.vdiv + c.offset) * DH; }
 
   function draw() {
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#0d1410'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#1a0833'; ctx.fillRect(0, 0, W, H);
     // grid
-    ctx.strokeStyle = '#26382c'; ctx.lineWidth = 1;
+    ctx.strokeStyle = '#3a1f60'; ctx.lineWidth = 1;
     for (let i = 1; i < GX; i++) { ctx.beginPath(); ctx.moveTo(i * DW + .5, 0); ctx.lineTo(i * DW + .5, H); ctx.stroke(); }
     for (let j = 1; j < GY; j++) { ctx.beginPath(); ctx.moveTo(0, j * DH + .5); ctx.lineTo(W, j * DH + .5); ctx.stroke(); }
-    ctx.strokeStyle = '#3c5544';
+    ctx.strokeStyle = '#7650ad';
     for (let i = 0; i <= GX * 5; i++) { const x = i * DW / 5; ctx.beginPath(); ctx.moveTo(x, H / 2 - 4); ctx.lineTo(x, H / 2 + 4); ctx.stroke(); }
     for (let j = 0; j <= GY * 5; j++) { const yy = j * DH / 5; ctx.beginPath(); ctx.moveTo(W / 2 - 4, yy); ctx.lineTo(W / 2 + 4, yy); ctx.stroke(); }
     if (data) {
@@ -232,20 +234,20 @@
       const yy = H / 2 - st.ch[i].offset * DH;
       ctx.fillStyle = COL[i];
       ctx.beginPath(); ctx.moveTo(0, yy - 8); ctx.lineTo(14, yy); ctx.lineTo(0, yy + 8); ctx.fill();
-      ctx.fillStyle = '#000'; ctx.font = 'bold 10px sans-serif'; ctx.fillText(String(i + 1), 2, yy + 4);
+      ctx.fillStyle = '#1a0833'; ctx.font = 'bold 12px Sono, Sono Greek, sans-serif'; ctx.fillText(String(i + 1), 1, yy + 4);
     }
     // trigger level and position
     const ty = yPix(st.trig.src, st.trig.level);
-    ctx.fillStyle = '#ff9a3c';
+    ctx.fillStyle = '#ff9a5c';
     ctx.beginPath(); ctx.moveTo(W, ty - 8); ctx.lineTo(W - 14, ty); ctx.lineTo(W, ty + 8); ctx.fill();
     const tx = st.hpos * DW;
     ctx.beginPath(); ctx.moveTo(tx - 8, 0); ctx.lineTo(tx + 8, 0); ctx.lineTo(tx, 12); ctx.fill();
     // cursors
     if (st.cursors) {
-      ctx.setLineDash([6, 5]); ctx.strokeStyle = '#e07ad8'; ctx.lineWidth = 1.3;
+      ctx.setLineDash([6, 5]); ctx.strokeStyle = '#ff8fd0'; ctx.lineWidth = 1.3;
       for (const c of [st.c1, st.c2]) { ctx.beginPath(); ctx.moveTo(c * DW, 0); ctx.lineTo(c * DW, H); ctx.stroke(); }
       ctx.setLineDash([]);
-      ctx.fillStyle = '#e07ad8'; ctx.font = '13px sans-serif';
+      ctx.fillStyle = '#ff8fd0'; ctx.font = '13px Sono, Sono Greek, sans-serif';
       ctx.fillText('A', st.c1 * DW + 4, H - 8); ctx.fillText('B', st.c2 * DW + 4, H - 8);
     }
     updateReadouts();
@@ -255,26 +257,26 @@
     const th = 1.65 * st.ch[0].probe / PROBE_REAL;
     const dec = S.decodeI2C(data.y[0], data.y[1], th);
     const n = data.y[0].length;
-    ctx.font = 'bold 13px ui-monospace, monospace';
+    ctx.font = 'bold 13px Sono, Sono Greek, sans-serif';
     let bits = [];
     const sdaTop = yPix(1, 3.3 * st.ch[1].probe / PROBE_REAL) - 10;
     for (const d of dec) {
       const x = d.i / (n - 1) * W;
       if (d.type === 'S' || d.type === 'P') {
-        ctx.fillStyle = d.type === 'S' ? '#7CFC7C' : '#ff7070';
-        ctx.fillText(d.type === 'S' ? 'START' : 'STOP', x - 18, sdaTop - 18);
+        ctx.fillStyle = d.type === 'S' ? '#8ff0b4' : '#ff9f8f';
+        ctx.fillText(d.type === 'S' ? 'START' : 'STOP', Math.max(4, Math.min(W - 50, x - 18)), sdaTop - (W < 700 ? 36 : 18));
         bits = [];
       } else {
         bits.push(d.v);
         const pos = (bits.length - 1) % 9;
-        ctx.fillStyle = pos === 8 ? '#ff9a3c' : '#ffffff';
+        ctx.fillStyle = pos === 8 ? '#ff9a5c' : '#ffffff';
         ctx.fillText(pos === 8 ? (d.v ? 'N' : 'A') : String(d.v), x - 4, sdaTop);
         if (pos === 8) {
           const byte = bits.slice(bits.length - 9, bits.length - 1).reduce((a, b) => a * 2 + b, 0);
           const first = bits.length === 9;
           const label = first ? 'Addr 0x' + (byte >> 1).toString(16).toUpperCase().padStart(2, '0') + (byte & 1 ? ' R' : ' W') : 'Data 0x' + byte.toString(16).toUpperCase().padStart(2, '0');
-          ctx.fillStyle = '#7fd4ff';
-          ctx.fillText(label, x - 150, sdaTop - 18);
+          ctx.fillStyle = '#a8dcff';
+          ctx.textAlign = 'right'; ctx.fillText(label, x + 4, sdaTop - 18); ctx.textAlign = 'left';
         }
       }
     }
@@ -298,7 +300,7 @@
     for (const [lab, key, u] of rows) {
       html += `<tr><td>${lab}</td>` + [0, 1].filter(i => st.ch[i].on).map(i => {
         const v = m[i][key];
-        return `<td>${v === undefined ? '—' : (u === '%' ? v.toFixed(1) + ' %' : fmt(v, u))}</td>`;
+        return `<td>${v === undefined || (u === '%' && v > 100) ? '—' : (u === '%' ? v.toFixed(1) + ' %' : fmt(v, u))}</td>`;
       }).join('') + '</tr>';
     }
     if (st.ch[0].on && st.ch[1].on && data) {
@@ -496,5 +498,5 @@
   bind();
   document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => loadScenario(b.dataset.id, false));
   loadScenario('sine', true);
-  setInterval(() => { acquire(); draw(); }, 70);
+  setInterval(() => { if (seen && !document.hidden) { acquire(); draw(); } }, 70);
 })();

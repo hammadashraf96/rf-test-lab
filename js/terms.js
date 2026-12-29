@@ -9,7 +9,31 @@
   }
   const LOOP0 = { mode: 'dc', V: 1, f: 0.16, R: 1, L: 1, C: 1, parts: { R: true, L: false, C: false }, on: true, open: false, short: false, speed: 1, real: false, units: false, showGround: false, plot: true };
   const LINE0 = { Z0: 50, load: 'match', RL: 100, sig: 'pulse', period: 120, loss: 0, section: false, Zs: 100, secA: 0.45, secB: 0.65, speed: 3, showEnv: false, showPorts: false };
-  const f = k => `<img src="img/f/${k}.svg" alt="formula">`;
+  const FX = {
+    ohm: ['V = I R'],
+    power: ['P = V I = I^2 R'],
+    period: ['f = {1}/{T}'],
+    vc: ['V_C = {q}/{C}'],
+    tau: ['τ = R C'],
+    vl: ['V_L = L {dI}/{dt}'],
+    xlxc: ['X_L = 2πfL', 'X_C = {1}/{2πfC}'],
+    zfull: ['Z = R + j(X_L − X_C)', '|Z| = √{R^2 + (X_L − X_C)^2}'],
+    f0: ['f_0 = {1}/{2π√{LC}}'],
+    q: ['Q = {1}/{R} √{{L}/{C}}'],
+    bw: ['BW = {f_0}/{Q}'],
+    rise: ['t_r ≈ 2.2 R C ≈ {0.35}/{BW}'],
+    z0pipe: ['Z_0 = √{{L}/{C}}', 'Z_{pipe} = {ρ c}/{A}'],
+    lambda: ['λ = {v}/{f}', 'v = {c}/{√{ε_r}}'],
+    gamma: ['Γ = {Z_L − Z_0}/{Z_L + Z_0}'],
+    rl: ['RL = −20 log_{10} |Γ|'],
+    vswr: ['VSWR = {1 + |Γ|}/{1 − |Γ|}'],
+    il: ['IL = −20 log_{10} |S_{21}|'],
+    sparam: ['S_{11} = {b_1}/{a_1}', 'S_{21} = {b_2}/{a_1}'],
+    tdrd: ['d = {v t}/{2}'],
+    db: ['dB = 10 log_{10} {P_{out}}/{P_{in}} = 20 log_{10} {V_{out}}/{V_{in}}'],
+    nyquist: ['f_s > 2 f_{max}'],
+  };
+  const f = k => FX[k].map(formula).join('');
   const fmt3 = v => (Math.abs(v) < 1e-9 ? 0 : v).toFixed(3);
 
   // ---------- controls ----------
@@ -200,12 +224,13 @@
   ];
 
   // ---------- page ----------
-  let cur = 0, active = null;
+  let cur = 0, active = null, held = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const list = $('tlist'); let lastG = '';
   T.forEach((t, i) => {
     if (t.g !== lastG) { const h = document.createElement('h4'); h.textContent = t.g; list.appendChild(h); lastG = t.g; }
     const b = document.createElement('button'); b.textContent = t.n; b.onclick = () => show(i); t.btn = b; list.appendChild(b);
   });
+  const drop = $('tpick'); let grp = null; T.forEach((t, i) => { if (!grp || grp.label !== t.g) { grp = document.createElement('optgroup'); grp.label = t.g; drop.append(grp); } grp.append(new Option(t.n, i)); }); drop.onchange = () => show(+drop.value);
   function ctlEl(key, s) {
     const c = C[key], k = c.k || key, wrap = document.createElement('label');
     if (c.t === 'range') {
@@ -234,20 +259,22 @@
   }
   function show(i) {
     cur = (i + T.length) % T.length; const t = T[cur];
-    T.forEach(x => x.btn.classList.toggle('on', x === t));
-    Object.keys(cv).forEach(k => cv[k].style.display = k === t.sim ? '' : 'none');
-    const s = sim(t.sim); active = s;
+    T.forEach(x => { x.btn.classList.toggle('on', x === t); if (x === t) x.btn.setAttribute('aria-current', 'true'); else x.btn.removeAttribute('aria-current'); });
+    Object.keys(cv).forEach(k => cv[k].hidden = k !== t.sim);
+    const s = sim(t.sim); active = s; s.onframe = loopUI;
     const base = t.sim === 'loop' ? LOOP0 : t.sim === 'line' ? LINE0 : {};
     const p = JSON.parse(JSON.stringify(Object.assign({}, base, t.p)));
     if (t.sim === 'line') { s.p = Object.assign({}, s.p, p); s.buildZ(); } else Object.assign(s.p, p);
-    if (s.reset) s.reset(); s.running = true; p2max = p1max = 0;
-    $('tname').textContent = t.n; $('tdef').innerHTML = t.d; $('ttry').innerHTML = '<b>Try it:</b> ' + t.tryit;
+    if (s.reset) s.reset(); s.running = !held; p2max = p1max = 0;
+    $('tname').textContent = t.n; drop.value = cur; $('tdef').innerHTML = t.d; $('ttry').innerHTML = '<b>Try it:</b> ' + t.tryit;
     $('tbody').innerHTML = t.body || ''; $('tform').innerHTML = (t.form || []).map(f).join('');
     const ctl = $('tctl'); ctl.innerHTML = ''; (t.ctl || []).forEach(k => ctl.appendChild(ctlEl(k, s)));
-    $('tout').style.display = t.out ? '' : 'none';
+    $('tout').hidden = !t.out;
     history.replaceState(null, '', '#' + encodeURIComponent(t.n.split(' ')[0].toLowerCase()));
   }
   $('prev').onclick = () => show(cur - 1); $('next').onclick = () => show(cur + 1);
+  const hold = () => { $('hold').textContent = held ? 'Play' : 'Pause'; if (active) active.running = !held; };
+  $('hold').onclick = () => { held = !held; hold(); }; hold();
   let n = 0;
   function loopUI() {
     const t = T[cur], s = active;
@@ -259,9 +286,7 @@
       p1max = Math.max(p1max, Math.abs(s.V[0] - s.vs(s.n) / 2));
     }
     if (t.out && s && ++n % 6 === 0) $('tout').textContent = t.out(s);
-    requestAnimationFrame(loopUI);
   }
   const h = decodeURIComponent(location.hash.slice(1));
   show(Math.max(0, T.findIndex(t => t.n.split(' ')[0].toLowerCase() === h)));
-  loopUI();
 })();

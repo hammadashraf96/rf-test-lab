@@ -8,8 +8,9 @@
   let ex = null, res = null;
 
   const cv = $('plot'), ctx = cv.getContext('2d');
-  const W = 1000, H = 520, ML = 64, MR = 20, MT = 20, MB = 44;
-  (function size() { const r = window.devicePixelRatio || 1; cv.width = W * r; cv.height = H * r; ctx.setTransform(r, 0, 0, r, 0, 0); })();
+  const ML = 62, MR = 32, MT = 20, MB = 46;
+  let W = 1000, H = 520;
+  Lab.fit(cv, w => Math.max(300, w * 0.52), (w, h) => { W = w; H = h; if (res) draw(); });
 
   function run() {
     const load = ex.load;
@@ -38,10 +39,10 @@
 
   function draw() {
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#1a0833'; ctx.fillRect(0, 0, W, H);
     const [ya, yb] = yRange();
-    ctx.font = '12px system-ui, sans-serif';
-    ctx.strokeStyle = '#e6e3da'; ctx.fillStyle = '#5f5e5a'; ctx.lineWidth = 1;
+    ctx.font = '13px Sono, Sono Greek, sans-serif';
+    ctx.strokeStyle = '#43246d'; ctx.fillStyle = '#d3c4ea'; ctx.lineWidth = 1;
     // y grid
     const ySteps = st.unit === 'ohm' ? [0, 25, 50, 75, 100, 125, 150] : st.unit === 'rho' ? [-1, -0.5, 0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1];
     for (const y of ySteps) {
@@ -50,19 +51,20 @@
       ctx.textAlign = 'right'; ctx.fillText(st.unit === 'ohm' ? y + ' Ω' : st.unit === 'v' ? y + ' V' : String(y), ML - 6, py + 4);
     }
     // x grid
-    for (let i = 0; i <= 10; i++) {
-      const t = st.x0 + i / 10 * (st.x1 - st.x0), px = xOf(t);
+    const nx = W < 460 ? 4 : W < 760 ? 5 : 10;
+    for (let i = 0; i <= nx; i++) {
+      const t = st.x0 + i / nx * (st.x1 - st.x0), px = xOf(t);
       ctx.beginPath(); ctx.moveTo(px + .5, MT); ctx.lineTo(px + .5, H - MB); ctx.stroke();
       ctx.textAlign = 'center'; ctx.fillText(xLabel(t), px, H - MB + 16);
     }
     ctx.textAlign = 'center';
-    ctx.fillText(st.xaxis === 'time' ? 'Round-trip time since the step left the TDR' : 'Distance along the line (one way), using εr = ' + st.er, (ML + W - MR) / 2, H - 8);
+    ctx.fillText(st.xaxis === 'time' ? (W < 560 ? 'Round-trip time' : 'Round-trip time since the step left the TDR') : (W < 560 ? 'Distance one way, εr = ' : 'Distance along the line (one way), using εr = ') + st.er, (ML + W - MR) / 2, H - 8);
     // 50 ohm reference
-    ctx.strokeStyle = '#b9b5a8'; ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = '#7650ad'; ctx.setLineDash([4, 4]);
     const yref = yOf(st.unit === 'ohm' ? 50 : st.unit === 'rho' ? 0 : 0.5);
     ctx.beginPath(); ctx.moveTo(ML, yref); ctx.lineTo(W - MR, yref); ctx.stroke(); ctx.setLineDash([]);
     // trace
-    ctx.strokeStyle = '#2b6fd6'; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.strokeStyle = '#ffc94a'; ctx.lineWidth = 2; ctx.beginPath();
     const n = 1200;
     let clipped = false;
     for (let i = 0; i <= n; i++) {
@@ -74,10 +76,10 @@
       if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
     }
     ctx.stroke();
-    if (clipped && st.unit === 'ohm') { ctx.fillStyle = '#b3261e'; ctx.textAlign = 'left'; ctx.fillText('↑ off the top: impedance → very high (open)', ML + 8, MT + 14); }
+    if (clipped && st.unit === 'ohm') { ctx.fillStyle = '#ff9f8f'; ctx.textAlign = 'right'; ctx.fillText(W < 560 ? '↑ off the top: open' : '↑ off the top: impedance → very high (open)', W - MR - 8, MT + 34); }
     // cursors
     ctx.lineWidth = 1.3; ctx.setLineDash([6, 4]);
-    [['A', st.cA, '#c2185b'], ['B', st.cB, '#6a1b9a']].forEach(([lab, t, col]) => {
+    [['A', st.cA, '#ff7ab8'], ['B', st.cB, '#8ff0b4']].forEach(([lab, t, col]) => {
       if (t < st.x0 || t > st.x1) return;
       const px = xOf(t);
       ctx.strokeStyle = col; ctx.beginPath(); ctx.moveTo(px, MT); ctx.lineTo(px, H - MB); ctx.stroke();
@@ -126,6 +128,7 @@
     const tb = $('segs');
     tb.innerHTML = '<tr><th>#</th><th>Z (Ω)</th><th>Length (cm)</th><th>εr</th><th></th></tr>' +
       ex.segments.map((s, i) => `<tr><td>${i + 1}</td><td><input data-i="${i}" data-k="z" value="${s.z}"></td><td><input data-i="${i}" data-k="len" value="${+(s.len * 100).toFixed(2)}"></td><td><input data-i="${i}" data-k="er" value="${s.er}"></td><td><button data-del="${i}">✕</button></td></tr>`).join('');
+    tb.querySelectorAll('input').forEach(inp => inp.setAttribute('aria-label', { z: 'Impedance', len: 'Length', er: 'Dielectric constant' }[inp.dataset.k] + ' of part ' + (+inp.dataset.i + 1)));
     tb.querySelectorAll('input').forEach(inp => inp.onchange = () => {
       const s = ex.segments[+inp.dataset.i], v = parseFloat(inp.value);
       if (!(v > 0)) return;

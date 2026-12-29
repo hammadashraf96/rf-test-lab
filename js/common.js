@@ -121,6 +121,7 @@
   function clearFeedback(container) {
     container.querySelectorAll('.fb').forEach(f => { f.textContent = ''; f.className = 'fb'; });
     container.querySelectorAll('input').forEach(i => { i.value = ''; });
+    container.querySelectorAll('select').forEach(i => { i.selectedIndex = 0; });
   }
 
   // Fill a <select> with values, labelled with SI prefixes
@@ -135,7 +136,24 @@
     }
   }
 
-  const api = { fmt, parseSI, seq125, erf, smoothStep, randn, pick, randRange, checkNumber, bindQuestion, clearFeedback, fillSelect, showAnswer };
+  // Keep a plot at its real size on the page, so its writing stays readable on a phone. height(w) gives the height; then(w, h) redraws.
+  function fit(cv, height, then) {
+    let was = 0;
+    new ResizeObserver(() => {
+      const w = Math.round(cv.clientWidth); if (!w || w === was) return;
+      const r = Math.min(devicePixelRatio || 1, 3), h = Math.round(height(w)); was = w;
+      cv.width = w * r; cv.height = h * r; cv.style.height = h + 'px'; cv.getContext('2d').setTransform(r, 0, 0, r, 0, 0); then(w, h);
+    }).observe(cv);
+  }
+
+  // Call frame(time) again and again, but only while the picture is on screen. gone() is told when it leaves.
+  function whileSeen(cv, frame, gone) {
+    let seen = false, id = 0;
+    const go = (t) => { id = 0; if (!seen) return; frame(t); id = requestAnimationFrame(go); };
+    new IntersectionObserver((list) => { seen = list[list.length - 1].isIntersecting; if (seen && !id) id = requestAnimationFrame(go); if (!seen && gone) gone(); }).observe(cv);
+  }
+
+  const api = { fit, whileSeen, fmt, parseSI, seq125, erf, smoothStep, randn, pick, randRange, checkNumber, bindQuestion, clearFeedback, fillSelect, showAnswer };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Lab = api;
 })(typeof window !== 'undefined' ? window : globalThis);
