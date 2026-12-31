@@ -38,4 +38,4 @@ It uses two fonts, both under the SIL Open Font License (texts in `fonts/`): [So
 
 ## Licence
 
-© 2026 Hammad Ashraf. All rights reserved. Use is by permission only: see [LICENSE](LICENSE), and [ask here](https://hammadashraf96.github.io/#contact). Copies released earlier under the MIT License stay under it.
+© 2026 Hammad Ashraf. Free for a person or freelancer (paid work included), a company of 3 people or fewer, and a nonprofit. A company of 4 or more needs a license: $25 a month for each person who uses it, no minimum. [Write to buy one](https://hammadashraf96.github.io/#contact). The full terms are in [LICENSE](LICENSE). Copies released earlier under the MIT License stay under it.
